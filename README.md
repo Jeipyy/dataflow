@@ -68,6 +68,8 @@ El extractor admite UTF-8 con o sin BOM, coma y hasta 5 MiB o 50.000 registros (
 
 La validación admite identificadores de hasta 64 caracteres, fechas reales AAAA-MM-DD y enteros positivos sin signos ni ceros iniciales. Los máximos son 1.000.000 de unidades y 100.000.000 CLP por unidad. Se recortan los extremos y se compactan los espacios internos de productos y categorías.
 
+`dataflow.etl.pipeline.process_sales_csv(path)` devuelve ventas procesadas, indicadores y errores en memoria. Conserva la primera aparición válida de cada identificador recortado y distingue mayúsculas. Una repetición idéntica es un duplicado y una diferente es un conflicto. Ambas quedan fuera de los indicadores.
+
 ## Tecnologías previstas
 Python, Flask, Pandas, PostgreSQL, Psycopg, HTML, CSS, JavaScript, Git y Pytest.
 
