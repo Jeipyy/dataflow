@@ -1,0 +1,13 @@
+sale_id,date,product,category,quantity,unit_price
+001,2026-01-02,Mouse   Inalámbrico,Periféricos,2,15000
+002,2026-02-29,Teclado Mecánico,Periféricos,1,45000
+003,2026-02-05,SSD 1TB,Almacenamiento,-2,65000
+004,2026-02-06,Cable HDMI,Accesorios,0,8000
+005,2026-02-07,Adaptador USB-C,Accesorios,3,-12000
+006,2026-02-08,,Accesorios,dos,
+007,2026-02-09,  Cámara  web  , Vídeo ,1,38000
+001,2026-01-02,Mouse Inalámbrico,Periféricos,2,15000
+007,2026-02-09,Cámara web,Vídeo,1,39000
+008,2026-02-10,Monitor 24 pulgadas,Monitores,1,abc
+002,2026-02-28,Teclado Mecánico,Periféricos,1,45000
+002,2026-02-28,Teclado Mecánico,Periféricos,1,45000
