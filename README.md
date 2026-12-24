@@ -63,6 +63,11 @@ La conversión todavía no aplica reglas comerciales. Por ejemplo, `"0"` y `"-2"
 ## Indicadores
 `dataflow.metrics.summarize(sales)` calcula ventas, unidades, ingresos en CLP, ticket medio y clasificaciones sobre ventas convertidas. Los importes son enteros y el promedio usa `Decimal` con dos decimales y mitades hacia arriba. Los empates se ordenan por nombre Unicode. Sin ventas, los totales son cero y las agrupaciones quedan vacías.
 
+## Entrada del ETL
+El extractor admite UTF-8 con o sin BOM, coma y hasta 5 MiB o 50.000 registros (se aplican ambos límites). Recorta los encabezados y exige las seis columnas exactas, sin duplicados y en cualquier orden. Cada fila conserva su número lógico y su línea física inicial.
+
+La validación admite identificadores de hasta 64 caracteres, fechas reales AAAA-MM-DD y enteros positivos sin signos ni ceros iniciales. Los máximos son 1.000.000 de unidades y 100.000.000 CLP por unidad. Se recortan los extremos y se compactan los espacios internos de productos y categorías.
+
 ## Tecnologías previstas
 Python, Flask, Pandas, PostgreSQL, Psycopg, HTML, CSS, JavaScript, Git y Pytest.
 
