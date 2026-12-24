@@ -12,7 +12,7 @@ Los formatos inconsistentes y los registros incompletos dificultan el cálculo d
 - Mostrar indicadores de ventas en un panel web.
 
 ## Estado actual
-Fase 1, tarea 1.2. El proyecto cuenta con la estructura inicial, el paquete Python, las reglas de Git y un CSV de ejemplo. Todavía no se han implementado el lector de CSV, el flujo ETL, la base de datos ni la aplicación web.
+Fase 1, tarea 1.3. El proyecto cuenta con un CSV de ejemplo y un lector de ventas en Python. Todavía no se han implementado el flujo ETL, la base de datos ni la aplicación web.
 
 ## Datos de ejemplo
 El archivo [data/sample/sales_sample.csv](data/sample/sales_sample.csv) contiene 20 ventas ficticias de enero a marzo de 2026. Cada fila representa una venta de uno o más ejemplares de un solo producto. Los precios están expresados en pesos chilenos (CLP).
@@ -26,6 +26,17 @@ El archivo [data/sample/sales_sample.csv](data/sample/sales_sample.csv) contiene
 | `quantity` | Unidades vendidas | 3 |
 | `unit_price` | Precio por unidad en CLP | 15000 |
 
+## Lectura de ventas
+La función `read_sales_csv` de [dataflow/csv_reader.py](dataflow/csv_reader.py) acepta una ruta como texto o como `pathlib.Path`. Lee archivos UTF-8 con o sin BOM y devuelve una lista de diccionarios en el orden del archivo. Usa el encabezado como claves y conserva los valores como texto, incluidas las fechas, cantidades y precios.
+
+Para mostrar la primera venta, ejecuta este comando desde la raíz del proyecto con el entorno virtual activo.
+
+```shell
+python -X utf8 -c "from dataflow.csv_reader import read_sales_csv; print(read_sales_csv('data/sample/sales_sample.csv')[0])"
+```
+
+El lector no valida el esquema ni las reglas comerciales. Si faltan campos, `DictReader` asigna `None` a las claves correspondientes. Si sobran, los agrupa en una lista bajo la clave `None`.
+
 ## Tecnologías previstas
 Python, Flask, Pandas, PostgreSQL, Psycopg, HTML, CSS, JavaScript, Git y Pytest.
 
@@ -36,7 +47,8 @@ dataflow/
 ├── data/sample/
 │   └── sales_sample.csv
 ├── dataflow/
-│   └── __init__.py
+│   ├── __init__.py
+│   └── csv_reader.py
 ├── tests/
 │   └── .gitkeep
 ├── .gitignore
@@ -44,7 +56,7 @@ dataflow/
 ```
 
 ## Requisitos iniciales
-Git y Python 3 con `venv` y `pip`. Se recomienda Python 3.11 o posterior. Esta etapa no requiere bibliotecas externas.
+Git y Python 3.10 o posterior con `venv` y `pip`. Se recomienda Python 3.11 o posterior. Esta etapa no requiere bibliotecas externas.
 
 ## Crear y activar el entorno virtual
 Desde la raíz del proyecto, ejecuta la primera línea solo si falta `.venv`. Usa la segunda para activar el entorno en cada terminal nueva.
