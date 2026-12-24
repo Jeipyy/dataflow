@@ -60,6 +60,9 @@ print(sales[0])
 
 La conversión todavía no aplica reglas comerciales. Por ejemplo, `"0"` y `"-2"` se convierten en enteros aunque una futura validación pueda rechazarlos.
 
+## Indicadores
+`dataflow.metrics.summarize(sales)` calcula ventas, unidades, ingresos en CLP, ticket medio y clasificaciones sobre ventas convertidas. Los importes son enteros y el promedio usa `Decimal` con dos decimales y mitades hacia arriba. Los empates se ordenan por nombre Unicode. Sin ventas, los totales son cero y las agrupaciones quedan vacías.
+
 ## Tecnologías previstas
 Python, Flask, Pandas, PostgreSQL, Psycopg, HTML, CSS, JavaScript, Git y Pytest.
 
