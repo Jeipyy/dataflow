@@ -12,12 +12,16 @@ from psycopg import sql
 
 
 @pytest.fixture(scope="session")
-def cluster(tmp_path_factory):
+def cluster():
     binary_dir = os.getenv("DATAFLOW_TEST_PG_BIN")
     if not binary_dir:
         pytest.skip("Define DATAFLOW_TEST_PG_BIN para crear un clúster temporal.")
     binaries = Path(binary_dir).resolve()
-    root = tmp_path_factory.mktemp("postgres")
+    with tempfile.TemporaryDirectory(prefix="dataflow-pg-") as folder:
+        yield from _temporary_server(binaries, Path(folder))
+
+
+def _temporary_server(binaries, root):
     data = root / "data"
     env = {k: v for k, v in os.environ.items() if not k.startswith("PG")}
     flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
