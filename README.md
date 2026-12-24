@@ -12,7 +12,19 @@ Los formatos inconsistentes y los registros incompletos dificultan el cálculo d
 - Mostrar indicadores de ventas en un panel web.
 
 ## Estado actual
-Fase 1, tarea 1.1. Solo están preparados la estructura inicial, el paquete Python y las reglas de Git. Todavía no hay datos de ejemplo, flujo ETL ni aplicación web ejecutable.
+Fase 1, tarea 1.2. El proyecto cuenta con la estructura inicial, el paquete Python, las reglas de Git y un CSV de ejemplo. Todavía no se han implementado el lector de CSV, el flujo ETL, la base de datos ni la aplicación web.
+
+## Datos de ejemplo
+El archivo [data/sample/sales_sample.csv](data/sample/sales_sample.csv) contiene 20 ventas ficticias de enero a marzo de 2026. Cada fila representa una venta de uno o más ejemplares de un solo producto. Los precios están expresados en pesos chilenos (CLP).
+
+| Columna | Significado | Ejemplo |
+|---|---|---|
+| `sale_id` | Identificador único de la venta | S001 |
+| `date` | Fecha de venta (AAAA-MM-DD) | 2026-01-05 |
+| `product` | Nombre del producto | Mouse Inalámbrico |
+| `category` | Categoría del producto | Periféricos |
+| `quantity` | Unidades vendidas | 3 |
+| `unit_price` | Precio por unidad en CLP | 15000 |
 
 ## Tecnologías previstas
 Python, Flask, Pandas, PostgreSQL, Psycopg, HTML, CSS, JavaScript, Git y Pytest.
@@ -22,7 +34,7 @@ Python, Flask, Pandas, PostgreSQL, Psycopg, HTML, CSS, JavaScript, Git y Pytest.
 dataflow/
 ├── .venv/              (local)
 ├── data/sample/
-│   └── .gitkeep
+│   └── sales_sample.csv
 ├── dataflow/
 │   └── __init__.py
 ├── tests/
