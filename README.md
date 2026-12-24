@@ -83,7 +83,7 @@ dataflow/
 ```
 
 ## Requisitos iniciales
-Git y Python 3.10 o posterior con `venv` y `pip`. Se recomienda Python 3.11 o posterior. Esta etapa no requiere bibliotecas externas.
+Git y Python 3.10 o posterior con `venv` y `pip`. Se recomienda Python 3.11 o posterior. Instala Pandas con `python -m pip install -r requirements.txt` en el entorno activo. La tabla conserva textos literales y fechas de Python y calcula importes en enteros de 64 bits.
 
 ## Crear y activar el entorno virtual
 Desde la raíz del proyecto, ejecuta la primera línea solo si falta `.venv`. Usa la segunda para activar el entorno en cada terminal nueva.
