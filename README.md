@@ -102,6 +102,9 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
+## Pruebas
+Instala las dependencias de desarrollo con `python -m pip install -r requirements-dev.txt` y ejecuta `python -m pytest` desde la raíz.
+
 ## Verificar la instalación
 Con el entorno activo y desde la raíz, ejecuta
 
