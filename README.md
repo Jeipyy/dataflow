@@ -12,7 +12,7 @@ Los formatos inconsistentes y los registros incompletos dificultan el cálculo d
 - Mostrar indicadores de ventas en un panel web.
 
 ## Estado actual
-Fase 1, tarea 1.3. El proyecto cuenta con un CSV de ejemplo y un lector de ventas en Python. Todavía no se han implementado el flujo ETL, la base de datos ni la aplicación web.
+Fase 1, tarea 1.4. DataFlow permite leer ventas desde un CSV y convertir las fechas, cantidades y precios a tipos de Python. Todavía no se han implementado el flujo ETL completo, la base de datos ni la aplicación web.
 
 ## Datos de ejemplo
 El archivo [data/sample/sales_sample.csv](data/sample/sales_sample.csv) contiene 20 ventas ficticias de enero a marzo de 2026. Cada fila representa una venta de uno o más ejemplares de un solo producto. Los precios están expresados en pesos chilenos (CLP).
@@ -37,6 +37,29 @@ python -X utf8 -c "from dataflow.csv_reader import read_sales_csv; print(read_sa
 
 El lector no valida el esquema ni las reglas comerciales. Si faltan campos, `DictReader` asigna `None` a las claves correspondientes. Si sobran, los agrupa en una lista bajo la clave `None`.
 
+## Conversión de tipos
+En [dataflow/sales_parser.py](dataflow/sales_parser.py), `parse_sale` convierte una venta en un nuevo diccionario. `parse_sales` aplica esa conversión a cada venta y devuelve una nueva lista en el orden original. Ambas funciones conservan intactos los datos de entrada.
+
+| Campos | Tras la lectura | Tras la conversión |
+|---|---|---|
+| `sale_id`, `product`, `category` | `str` | `str` |
+| `date` | `str` | `datetime.date` |
+| `quantity`, `unit_price` | `str` | `int` |
+
+Desde la raíz del proyecto, ejecuta este ejemplo en Python con el entorno virtual activo.
+
+```python
+from dataflow.csv_reader import read_sales_csv
+from dataflow.sales_parser import parse_sales
+
+rows = read_sales_csv("data/sample/sales_sample.csv")
+sales = parse_sales(rows)
+print(rows[0])
+print(sales[0])
+```
+
+La conversión todavía no aplica reglas comerciales. Por ejemplo, `"0"` y `"-2"` se convierten en enteros aunque una futura validación pueda rechazarlos.
+
 ## Tecnologías previstas
 Python, Flask, Pandas, PostgreSQL, Psycopg, HTML, CSS, JavaScript, Git y Pytest.
 
@@ -48,7 +71,8 @@ dataflow/
 │   └── sales_sample.csv
 ├── dataflow/
 │   ├── __init__.py
-│   └── csv_reader.py
+│   ├── csv_reader.py
+│   └── sales_parser.py
 ├── tests/
 │   └── .gitkeep
 ├── .gitignore
