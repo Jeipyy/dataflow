@@ -23,7 +23,13 @@
   <meter aria-label="Ingresos de {{ month }}" min="0" max="{{ months.values()|max }}" value="{{ amount }}"></meter>
   {% endfor %}
 </section>
+<div class="stack">
 {{ ranking("Ingresos por categoría", groups) }}
+<section class="card"><h2>Líderes del período</h2>
+{% for label, row, money in [("Unidades vendidas", units[0], false),("Ingresos por producto", products[0], true),("Ingresos por categoría", groups[0], true)] %}
+<div class="leader"><small>{{ label }}</small><div class="pair"><span>{{ row[0] }}</span><strong>{{ row[1]|clp if money else row[1] }}</strong></div></div>
+{% endfor %}
+</section></div>
 {{ ranking("Más vendidos · unidades", units, false) }}
 {{ ranking("Productos por ingresos", products) }}
 </div>
