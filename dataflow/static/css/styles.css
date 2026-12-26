@@ -66,7 +66,7 @@ aside nav a:hover,aside [aria-current] {background:var(--tint); color:var(--acce
 aside [aria-current] {font-weight:650}
 aside [aria-current]::after {content:''; width:6px; height:6px; margin-left:auto; background:currentColor; border-radius:50%}
 [data-theme] .theme {display:flex; margin-top:auto; background:var(--bg); border-radius:10px; padding:4px}
-.theme button {flex:1; padding:6px; min-height:36px; background:none; color:var(--muted); border-color:transparent}
+.theme button {flex:1; padding:4px; gap:5px; white-space:nowrap; min-height:36px; background:none; color:var(--muted); border-color:transparent}
 .theme button[aria-pressed=true] {background:var(--surface); box-shadow:var(--shadow); border-color:var(--line); color:var(--accent)}
 main {max-width:1520px; margin:auto; padding:28px clamp(20px,2.4vw,40px) 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap)}
 .heading {min-height:var(--header); margin-bottom:4px}
@@ -126,7 +126,6 @@ tbody tr:hover {background:color-mix(in srgb,var(--tint),transparent 50%)}
 .sales :is(td,th):nth-child(n+5),.history :is(td,th):nth-child(n+4) {text-align:right}
 .sales td:first-child {color:var(--muted)}
 .sales td:nth-child(3) {font-weight:550}
-.explorer .search {flex-basis:48%}
 .history summary {color:var(--accent); cursor:pointer; font-weight:580; white-space:normal; min-width:144px}
 .history p {padding:8px 0}
 .history th,.history td {padding:14px 10px}
@@ -135,14 +134,21 @@ pre {background:var(--bg); padding:16px; border-radius:var(--control); margin:0}
 .flow div {display:grid; justify-items:center; gap:8px; font-weight:600}
 .flow div .icon {width:26px; height:26px; color:var(--accent)}
 .flow>.icon {color:var(--muted)}
-@media(max-width:1100px) {
-  .explorer .search {flex-basis:40%}
+@media(min-width:761px) {
+  .explorer {display:grid; grid-template-columns:1fr 1fr 1.2fr auto auto}
+  .explorer label {min-width:0}
+  .explorer .search {grid-column:span 2}
+  .explorer label:nth-child(3) {grid-column:span 2}
+  .explorer .button,.explorer button {padding-inline:10px}
 }
 @media(max-width:760px) {
   .flow {flex-direction:column}
   .flow>.icon {transform:rotate(90deg)}
   .explorer .search,.explorer .category {flex-basis:100%}
   .explorer label {min-width:0; flex-basis:45%}
+  .explorer label:nth-child(2) {flex-basis:100%}
+  .explorer label:nth-child(3) {flex-basis:100%}
+  .explorer input[type=date] {font-size:14px; padding:6px}
   .explorer button,.explorer a {flex:auto}
   .pager span {order:-1; flex-basis:100%}
 }

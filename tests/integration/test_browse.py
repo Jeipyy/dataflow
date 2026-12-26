@@ -36,3 +36,19 @@ def test_history(db, web_client, sample):
     for page in ("/", "/upload", "/about", "/sales", "/imports"):
         response = web_client.get(page, follow_redirects=True)
         assert response.status_code == 200 and 'href="/dashboard"' in response.text
+
+
+def test_sort_and_download_links(web_client, db, sample):
+    from html import unescape
+    from urllib.parse import parse_qs, urlsplit
+    import re
+
+    save_import(db, process_sales_csv(sample))
+    page = web_client.get("/sales?q=monitor&category=Monitores&sort=amount_desc&size=10")
+    assert 'aria-sort="descending"' in page.text
+    links = [urlsplit(unescape(url)) for url in re.findall(r'href="(/sales[^"]+)"', page.text)]
+    queries = [parse_qs(link.query) for link in links if link.query]
+    assert any(q["sort"] == ["amount_asc"] for q in queries)
+    assert all(q["q"] == ["monitor"] and q["category"] == ["Monitores"] for q in queries)
+    export = next(link for link in links if link.path == "/sales/export.csv")
+    assert web_client.get(export.geturl()).status_code == 200

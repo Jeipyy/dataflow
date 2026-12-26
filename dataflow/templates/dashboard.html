@@ -7,6 +7,8 @@
 {% block action %}<a class="button" href="/upload">{{ icon('upload') }}Importar CSV</a>{% endblock %}
 {% block subtitle %}<p>Resumen de ventas e ingresos en pesos chilenos (CLP).</p>{% endblock %}
 {% block content %}
+<details class="filter-panel" open>
+<summary>{{ icon('filter') }} Filtros · {{ selected.category or 'Todas las categorías' }}{% if selected.start or selected.end %} · {{ selected.start or 'Inicio' }} – {{ selected.end or 'Fin' }}{% endif %}</summary>
 <form class="controls filters">
   {% if latest %}
   <label id="period" hidden>Período
@@ -21,6 +23,7 @@
   {% include "_filters.html" %}
   <small id="anchor" hidden>Períodos calculados hasta la última venta disponible ({{ latest }}). Pulsa Aplicar filtros para actualizar.</small>
 </form>
+</details>
 {% if stats.sales %}
 <script type="application/json" id="series">{{ charts|tojson }}</script>
 <div class="metrics">

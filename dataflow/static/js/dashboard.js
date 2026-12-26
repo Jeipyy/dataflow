@@ -1,4 +1,9 @@
 (() => {
+  const mobile = matchMedia('(max-width: 760px)');
+  const panel = document.querySelector('.filter-panel');
+  const adapt = () => { panel.open = !mobile.matches; };
+  adapt();
+  mobile.addEventListener('change', adapt);
   const period = document.querySelector('[data-latest]');
   if (period) {
     period.parentElement.hidden = false;
@@ -55,10 +60,11 @@
     fill.addColorStop(1, palette[0] + '02');
     // Numbers determine geometry only. Labels and tooltips keep server-formatted CLP.
     line = new Chart(canvas, {
-      type:'line',
+      type:months.length === 1 ? 'bar' : 'line',
       data:{labels, datasets:[{
         data:months.map(m => Number(m.value)), borderColor:palette[0], borderWidth:3,
-        fill:true, backgroundColor:fill, cubicInterpolationMode:'monotone',
+        fill:true, backgroundColor:months.length === 1 ? palette[0] : fill,
+        maxBarThickness:76, borderRadius:6, cubicInterpolationMode:'monotone',
         pointBackgroundColor:palette[0], pointBorderColor:color('surface'), pointBorderWidth:2,
         pointRadius:months.length > 24 ? 0 : 4, pointHoverRadius:6
       }]},
