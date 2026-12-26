@@ -2,7 +2,7 @@ import {dashboard} from './dashboard.js';
 import {explorer} from './sales.js';
 import {imports} from './imports.js';
 import {createSession} from './session.js';
-import {$, element, row} from './ui.js';
+import {$, element, notify, row} from './ui.js';
 import {number} from './analytics.js';
 
 function renderHistory(history) {
@@ -20,8 +20,9 @@ function renderHistory(history) {
 
 function start(examples) {
   const state = createSession(examples.demo);
+  const overview = dashboard(state);
   const pages = new Map([
-    ['dashboard', dashboard(state)],
+    ['dashboard', overview.show],
     ['upload', imports(state, examples)],
     ['sales', explorer(state)],
     ['imports', () => renderHistory(state.history)],
@@ -31,6 +32,7 @@ function start(examples) {
   function navigate(event) {
     const hash = location.hash.slice(1);
     const current = pages.has(hash) ? hash : 'dashboard';
+    if (current !== 'dashboard') overview.leave();
     document.querySelectorAll('[data-page]').forEach(page => {
       page.hidden = page.dataset.page !== current;
     });
@@ -39,6 +41,8 @@ function start(examples) {
       else link.removeAttribute('aria-current');
     });
     document.title = $('[data-page]:not([hidden]) h1').textContent + ' · DataFlow';
+    document.dispatchEvent(new Event('sectionchange'));
+    if (event) $('[data-page]:not([hidden])').classList.add('visited');
     if (current === 'dashboard') renderHistory(state.history);
     pages.get(current)();
     window.scrollTo(0, 0);
@@ -54,6 +58,7 @@ function start(examples) {
     $('#overview').reset();
     $('#search').reset();
     location.hash = 'dashboard';
+    notify('Se restablecieron las ventas originales.');
   };
   navigate();
   $('#loading').hidden = true;

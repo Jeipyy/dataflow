@@ -1,6 +1,6 @@
 import {clp, dateLabel, number, selectSales} from './analytics.js';
 import {download, orderSales} from './export.js';
-import {$, categories, element, invalidRange, liveForm, row} from './ui.js';
+import {$, categories, element, invalidRange, liveForm, notify, row} from './ui.js';
 
 function saleRow(sale) {
   return row(sale.sale_id, dateLabel(sale.date), sale.product,
@@ -47,6 +47,9 @@ export function explorer(state) {
     table(matches, Number(filters.size));
   }
   liveForm(form, render);
-  button.onclick = () => download(matches);
+  button.onclick = () => {
+    download(matches);
+    notify('CSV preparado para descargar · ' + number(matches.length) + ' registros');
+  };
   return () => { categories(form, state.rows); render(); };
 }

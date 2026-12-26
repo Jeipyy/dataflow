@@ -1,3 +1,5 @@
+import {metricCards} from './metrics.js';
+
 (() => {
   const mobile = matchMedia('(max-width: 760px)');
   const panel = document.querySelector('.filter-panel');
@@ -27,13 +29,13 @@
     });
   }
 
+  const cards = document.querySelector('.metrics');
+  if (cards) metricCards(cards).update(cards.dataset.values.split(' ').map(BigInt));
   const source = document.querySelector('#series');
   if (!source || !window.Chart) return;
   const { months, groups } = JSON.parse(source.textContent);
-  const draw = () => drawSalesCharts({months, groups});
   document.fonts.ready.then(() => {
-    draw();
+    drawSalesCharts({months, groups});
     document.querySelector('.trend details').open = false;
-    document.addEventListener('themechange', draw);
   });
 })();

@@ -25,8 +25,12 @@ function rounded(numerator, denominator) {
   return (numerator + denominator / 2n) / denominator;
 }
 
+export function ticketCents(revenue, count) {
+  return count ? rounded(revenue * 100n, BigInt(count)) : 0n;
+}
+
 export function ticket(revenue, count) {
-  const cents = count ? rounded(revenue * 100n, BigInt(count)) : 0n;
+  const cents = ticketCents(revenue, count);
   const fraction = cents % 100n;
   return clp(cents / 100n) + (fraction ? ',' + String(fraction).padStart(2, '0') : '');
 }

@@ -17,6 +17,7 @@ SHARED = (
     "js/theme.js",
     "js/navigation.js",
     "js/charts.js",
+    "js/metrics.js",
     "vendor/chart.js",
     "vendor/chart-LICENSE.md",
     "vendor/inter.woff2",

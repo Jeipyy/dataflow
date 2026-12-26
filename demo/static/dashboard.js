@@ -1,4 +1,5 @@
-import {clp, dateLabel, number, periodStart, selectSales, summarize} from './analytics.js';
+import {clp, dateLabel, number, periodStart, selectSales, summarize, ticketCents} from './analytics.js';
+import {metricCards} from './js/metrics.js';
 import {$, categories, element, invalidRange, liveForm, row} from './ui.js';
 
 function spark(line, values) {
@@ -15,12 +16,10 @@ function ranking([name, value], tag = 'div') {
   return item;
 }
 
-function renderStats(stats) {
-  const {months, groups, revenue, units, sales, average, income, volume} = stats;
-  const totals = [clp(revenue), number(sales), number(units), average];
+function renderStats(stats, cards) {
+  const {months, groups, revenue, units, sales, income, volume} = stats;
   const series = [m => Number(m.value), m => m.sales, m => m.units, m => Number(m.value) / m.sales];
   document.querySelectorAll('.metric').forEach((card, i) => {
-    card.querySelector('strong').textContent = totals[i];
     spark(card.querySelector('polyline'), months.map(series[i]));
   });
   $('.trend small').textContent = [...new Set(months.map(m => m.year))].join(' – ') + ' · CLP';
@@ -33,15 +32,27 @@ function renderStats(stats) {
     li.append(element('span', g.label), element('b', g.amount), element('small', g.share));
     return li;
   }));
-  $('#volume').replaceChildren(...volume.slice(0, 5).flatMap(pair => {
-    const bar = element('progress');
-    bar.setAttribute('aria-label', pair[0]);
+  const list = $('#volume');
+  const top = volume.slice(0, 5);
+  while (list.children.length > top.length * 2) list.lastElementChild.remove();
+  top.forEach(([name, count], index) => {
+    const offset = index * 2;
+    if (!list.children[offset]) list.append(ranking([name, count]), element('progress'));
+    const label = list.children[offset];
+    label.firstElementChild.textContent = name;
+    label.lastElementChild.textContent = number(count);
+    const track = list.children[offset + 1];
+    const bar = track.querySelector('progress') || track;
+    bar.setAttribute('aria-label', name);
     bar.max = volume[0][1];
-    bar.value = pair[1];
-    return [ranking(pair), bar];
-  }));
+    bar.value = count;
+  });
+  cards.update([revenue, BigInt(sales), BigInt(units), ticketCents(revenue, sales)]);
   $('.rankings section:last-child small').textContent = income.length + ' en total';
-  $('.rankings ol').replaceChildren(...income.slice(0, 5).map(pair => ranking(pair, 'li')));
+  const leaders = $('.rankings ol');
+  const items = income.slice(0, 5).map(pair => ranking(pair, 'li'));
+  if (items.some((item, i) => !item.isEqualNode(leaders.children[i] || null)) ||
+      items.length !== leaders.children.length) leaders.replaceChildren(...items);
   $('#ranking').hidden = income.length <= 5;
   document.querySelectorAll('#ranking .grid > div > div').forEach((list, i) =>
     list.replaceChildren(...[volume, income][i].slice(0, 10).map(pair => ranking(pair))));
@@ -50,6 +61,7 @@ function renderStats(stats) {
 
 export function dashboard(state) {
   const form = $('#overview');
+  const cards = metricCards($('.metrics'));
   const {period, start, end} = form.elements;
   const mobile = matchMedia('(max-width: 760px)');
   const adapt = () => { $('.filter-panel').open = !mobile.matches; };
@@ -73,12 +85,10 @@ export function dashboard(state) {
     const rows = invalid ? [] : selectSales(state.rows, filters);
     $('#no-sales').hidden = invalid || rows.length > 0;
     $('#results').hidden = !rows.length;
-    if (rows.length) renderStats(summarize(rows));
+    if (rows.length) renderStats(summarize(rows), cards);
+    else cards.finish();
   }
   for (const field of [start, end]) field.addEventListener('input', () => { period.value = 'custom'; });
   liveForm(form, render);
-  document.addEventListener('themechange', () => {
-    if (form.closest('[data-page]').hidden === false) render();
-  });
-  return () => { categories(form, state.rows); render(); };
+  return {show() { categories(form, state.rows); render(); }, leave:cards.finish};
 }

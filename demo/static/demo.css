@@ -1,10 +1,17 @@
 [hidden] {display:none !important}
+@media(prefers-reduced-motion:no-preference) {
+  [data-page].visited {animation:show-section var(--motion-normal) var(--ease-out)}
+}
+@keyframes show-section {from {opacity:.75; transform:translateY(5px)}}
 .heading p {font-size:var(--sm)}
 .filter-panel summary span {display:inline}
 .empty button {margin:auto}
 .ring b {overflow-wrap:anywhere}
 #volume {margin-top:12px}
-button:disabled {opacity:.55; cursor:default}
+@media(prefers-reduced-motion:no-preference) {
+  .rankings li {animation:rank-update var(--motion-normal) var(--ease-out)}
+}
+@keyframes rank-update {from {opacity:.65; transform:translateY(3px)}}
 .explorer button {grid-column:span 2}
 .pager {margin-top:12px}
 .sales td:last-child {font-weight:620}
@@ -22,6 +29,32 @@ aside nav a {padding-inline:10px; gap:9px; font-size:13px}
 .examples .icon {width:24px; height:24px; color:var(--accent)}
 .examples small {display:block; font-weight:450; margin-top:6px}
 .examples [aria-pressed=true] {border-color:var(--accent); background:var(--tint); color:var(--accent)}
+.examples button.secondary[aria-pressed=true]:hover {border-color:var(--accent)}
+.examples button[aria-pressed=true] .icon {transform:translateY(-2px)}
+.examples button .icon {transition:transform var(--feedback)}
+#toast {
+  position:fixed; right:20px; bottom:20px; z-index:2; max-width:min(420px,calc(100% - 40px));
+  display:flex; align-items:center; gap:10px; padding:10px 12px 10px 16px;
+  box-shadow:0 8px 30px #08102629; border-radius:var(--radius); background:var(--surface);
+  border:1px solid var(--line); font-size:var(--sm); font-weight:550;
+  opacity:0; pointer-events:none; transform:translateY(6px);
+  transition:opacity var(--feedback),transform var(--motion-normal) var(--ease-out);
+}
+#toast.visible {opacity:1; pointer-events:auto; transform:none}
+#toast button {padding:8px; margin-left:auto}
+#toast>.icon {color:var(--accent)}
+#toast[data-tone=warning]>.icon {color:var(--warn)}
+#toast[data-tone=success]>.icon {color:var(--good)}
+#toast:not([data-tone=success])>.icon:first-child,#toast[data-tone=success]>.icon:nth-child(2) {display:none}
+@media(max-width:760px) {
+  #toast {right:12px; bottom:max(12px,env(safe-area-inset-bottom)); max-width:calc(100% - 24px)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #receipt,#toast.visible[data-tone=success]>.icon {animation:show-section var(--motion-normal) var(--ease-out)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .examples button[aria-pressed=true] .icon {transform:none}
+}
 #counts {grid-template-columns:repeat(6,1fr); margin:0}
 #counts div {background:var(--bg); padding:12px; border-radius:var(--control)}
 dt {font-size:var(--xs); color:var(--muted)}

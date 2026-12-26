@@ -10,7 +10,10 @@
 .drop strong {font-size:var(--title); color:var(--ink)}
 .drop>.icon {background:var(--tint); color:var(--accent); padding:14px; border-radius:16px; width:58px; height:58px; margin-bottom:12px}
 .drop .button {margin-top:14px}
-.drop:hover,.drop.over {background:var(--tint)}
+.drop.over {background:var(--tint)}
+@media(hover:hover) and (pointer:fine) {
+  .drop:hover {background:var(--tint)}
+}
 .drop.selected {border-color:var(--good)}
 .drop:focus-within {outline:3px solid var(--focus); outline-offset:3px}
 [data-theme] .drop input {position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer}

@@ -5,14 +5,35 @@
 .category {flex:1.3; min-width:184px}
 .filters small {flex-basis:100%}
 .metrics,.visuals {display:grid; gap:var(--gap); grid-template-columns:repeat(4,minmax(0,1fr))}
-.metric {position:relative; container-type:inline-size; --color:var(--accent)}
+.metric {
+  position:relative; container-type:inline-size; --color:var(--accent);
+  display:grid; grid-template-columns:minmax(0,max-content) minmax(0,1fr);
+  grid-template-rows:auto 1fr; align-content:start;
+}
+.metric>div {grid-column:1/-1}
 .metric:nth-child(2) {--color:var(--teal)}
 .metric:nth-child(3) {--color:var(--blue)}
 .metric:nth-child(4) {--color:var(--amber)}
+@media(hover:hover) and (pointer:fine) {
+  .metric {
+    transition:transform var(--motion-normal) var(--ease-out),box-shadow var(--feedback),
+      border-color var(--feedback),background-color var(--theme-shift),color var(--theme-shift);
+  }
+  .metric div span {transition:background-color var(--feedback)}
+  .metric:hover {
+    box-shadow:var(--lift); border-color:color-mix(in srgb,var(--color) 32%,var(--line));
+  }
+  .metric:hover div span {background:color-mix(in srgb,currentColor 19%,var(--surface))}
+  @media(prefers-reduced-motion:no-preference) {
+    .metric:hover {transform:translateY(-2px)}
+  }
+}
 .metric div {display:flex; align-items:center; gap:10px; font-size:var(--sm); font-weight:550; color:var(--muted)}
-.metric span {padding:6px; border-radius:9px; color:var(--color); background:color-mix(in srgb,currentColor 12%,var(--surface)); display:flex}
+.metric div span {padding:6px; border-radius:9px; color:var(--color); background:color-mix(in srgb,currentColor 12%,var(--surface)); display:flex}
+.metric-reading {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap}
+.metric strong {font-variant-numeric:tabular-nums}
 .metric strong {font-weight:690; font-size:clamp(19px,12cqw,30px); display:inline-block; margin-top:10px; letter-spacing:-.045em; line-height:1.25; max-width:100%}
-.spark {width:31%; height:26px; float:right; margin-top:14px; color:var(--color)}
+.spark {width:min(31cqw,90%); min-width:0; height:26px; justify-self:end; margin-top:14px; color:var(--color)}
 .metric:first-child .spark {display:none}
 .visuals {grid-template-columns:minmax(0,1.85fr) minmax(346px,1fr)}
 .plot {position:relative; height:276px; margin:20px 0 8px}
@@ -33,6 +54,22 @@ progress {display:block; width:100%; height:7px; appearance:none; border:0; bord
 progress::-webkit-progress-bar {background:var(--bg); border-radius:6px}
 progress::-webkit-progress-value {background:var(--chart); border-radius:6px}
 progress::-moz-progress-bar {background:var(--chart); border-radius:6px}
+@media(forced-colors:none) {
+  .bar-track {position:relative; background:var(--bg); border-radius:6px}
+  .bar-track progress {opacity:0}
+  .bar-track::after {
+    content:''; position:absolute; inset:0; background:var(--chart); border-radius:inherit;
+    transform-origin:left; transform:scaleX(var(--share));
+    transition:transform 440ms var(--ease-out) calc(var(--index) * 32ms);
+  }
+  @starting-style {
+    .bar-track::after {transform:scaleX(0)}
+  }
+}
+@media(hover:hover) and (pointer:fine) {
+  .rankings li {transition:background-color var(--feedback),color var(--feedback)}
+  .rankings li:hover {background-color:var(--bg); color:var(--accent)}
+}
 ol {counter-reset:rank; margin-top:6px}
 ol li {grid-template-columns:auto 1fr auto; padding:10px 0; border-bottom:1px solid var(--line)}
 ol li:last-child {border:0}
@@ -63,7 +100,7 @@ ol li:first-child::before {background:var(--tint); color:var(--accent)}
   .filters small {order:3}
   .plot {height:212px}
   .metric {padding:12px}
-  .metric span {padding:3px}
+  .metric div span {padding:3px}
   .metric div {font-size:11.5px; letter-spacing:-.25px}
   .metric strong {font-size:clamp(16px,14cqw,24px)}
   .legend li {font-size:12px; gap:5px}
