@@ -1,0 +1,5 @@
+<nav class="pager" aria-label="Paginación">
+{% if previous %}<a href="{{ previous }}">← Anterior</a>{% endif %}
+{% if pages %}<span>Página {{ page }} de {{ pages }} · {{ total }} registros</span>{% endif %}
+{% if next_page %}<a href="{{ next_page }}">Siguiente →</a>{% endif %}
+</nav>

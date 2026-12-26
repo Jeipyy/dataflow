@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block action %}<a class="button" href="/upload">+ Importar CSV</a>{% endblock %}
+{% block content %}
+<p>El historial conserva los totales de cada archivo. Las incidencias individuales solo se muestran en la vista previa.</p>
+<section class="card">
+{% if records %}
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>ID</th><th>Archivo</th><th>Fecha y hora</th><th>Estado</th><th>Recibidas</th><th>Válidas</th><th>Inválidas</th><th>Duplicados</th><th>Conflictos internos</th><th>Insertadas</th><th>Existentes</th><th>Conflictos BD</th></tr></thead>
+<tbody>{% for row in records %}
+<tr><td>{{ row.id }}</td><td>{{ row.filename }}</td><td>{{ row.imported_at.strftime('%d/%m/%Y %H:%M %z') }}</td>
+<td><span class="badge {{ row.status }}">{{ {'ok':'Completada','partial':'Con incidencias','rejected':'Rechazada','pending':'Pendiente'}[row.status] }}</span></td>
+<td>{{ row.total_rows }}</td><td>{{ row.valid_rows }}</td><td>{{ row.invalid_rows }}</td><td>{{ row.duplicate_rows }}</td><td>{{ row.conflict_rows }}</td><td>{{ row.inserted_rows }}</td><td>{{ row.existing_rows }}</td><td>{{ row.db_conflict_rows }}</td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}No hay importaciones en esta página.{% endif %}
+{% include "_pager.html" %}
+</section>
+{% endblock %}

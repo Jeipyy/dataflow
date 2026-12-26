@@ -6,8 +6,8 @@ header{background:#102442;color:white}
 .top,.brand,nav,.heading,.actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .top{gap:44px}
 .brand{font-size:23px;letter-spacing:-.8px;color:white;text-decoration:none;gap:10px;padding:18px 0}
-nav a{color:#dde7f7;text-decoration:none;font-size:15px;padding:23px 9px 20px;border-bottom:3px solid transparent}
-nav a:hover,nav [aria-current]{color:#71f2d5;border-color:#48dfc4}
+header nav a{color:#dde7f7;text-decoration:none;font-size:15px;padding:23px 9px 20px;border-bottom:3px solid transparent}
+header nav a:hover,header nav [aria-current]{color:#71f2d5;border-color:#48dfc4}
 main{padding:32px 0 64px}
 .heading{justify-content:space-between;margin-bottom:24px}
 h1,h2,p{margin:0}
@@ -56,3 +56,7 @@ tr:hover{background:#f5fbfa}
 .secondary:hover{background:#c9d7e5}
 input[type=file],code{display:block;margin:8px 0 16px;padding:16px;border:1px dashed #95a9bc;background:#f4f8fb;border-radius:8px;overflow-wrap:anywhere}
 h2{overflow-wrap:anywhere}
+
+.pager{margin-top:16px;justify-content:center;color:var(--muted);font-size:14px}
+.badge{background:var(--soft);color:#076353;padding:4px 10px;border-radius:20px;font-weight:600}
+.partial,.rejected{background:#fff0d3;color:#7c4600}

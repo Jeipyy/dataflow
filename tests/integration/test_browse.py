@@ -1,0 +1,38 @@
+import pytest
+
+from dataflow.database.repository import save_import
+from dataflow.etl.pipeline import process_sales_csv
+
+
+def test_sales(db, web_client, sample):
+    assert "Todavía no hay ventas" in web_client.get("/sales").text
+    save_import(db, process_sales_csv(sample))
+    page = web_client.get("/sales?size=10&sort=date_asc").text
+    assert page.index("S001") < page.index("S010") and "S011" not in page
+    assert "size=10&amp;sort=date_asc&amp;page=2" in page
+    assert "S020" in web_client.get("/sales?size=10&sort=date_asc&page=2").text
+    assert "S001" in web_client.get("/sales?q=s001").text
+    assert "S001" not in web_client.get("/sales?q=cable").text
+    assert "S003" in web_client.get("/sales?q=cable").text
+    page = web_client.get("/sales?sort=amount_desc&category=Monitores&start=2026-02-01").text
+    assert page.index("S016") < page.index("S008") and "S002" not in page
+    assert "No hay coincidencias" in web_client.get("/sales?q=%25").text
+    assert "No hay coincidencias" in web_client.get("/sales?q=absent").text
+
+
+@pytest.mark.parametrize("query", ["size=200", "page=-1", "sort=other", "end=oops"])
+def test_invalid_filters(web_client, query):
+    assert web_client.get("/sales?" + query).status_code == 400
+
+
+def test_history(db, web_client, sample):
+    assert "No hay importaciones" in web_client.get("/imports").text
+    result = process_sales_csv(sample.with_name("sales_invalid.csv"))
+    for _ in range(11):
+        save_import(db, result)
+    page = web_client.get("/imports?size=10").text
+    assert "Con incidencias" in page and "Página 1 de 2" in page
+    assert web_client.get("/imports?size=10&page=2").text.count(result.filename) == 1
+    for page in ("/", "/upload", "/about", "/sales", "/imports"):
+        response = web_client.get(page, follow_redirects=True)
+        assert response.status_code == 200 and 'href="/dashboard"' in response.text

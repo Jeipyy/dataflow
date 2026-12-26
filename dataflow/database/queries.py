@@ -91,3 +91,23 @@ def sales_between(conn: Connection, start: date, end: date) -> list[dict]:
             ORDER BY s.sale_date, s.sale_id
         """, (start, end))
         return cursor.fetchall()
+
+
+SORTS = {
+    "date_desc": "sale_date DESC", "date_asc": "sale_date ASC",
+    "amount_desc": "amount DESC", "amount_asc": "amount ASC",
+}
+
+
+def count_sales(conn: Connection, filters: Filters) -> int:
+    return conn.execute(SELECTED + "SELECT count(*) FROM selected", filters.params()).fetchone()[0]
+
+
+def sales_page(conn: Connection, filters: Filters, sort: str, limit: int, offset: int):
+    """Use only predefined ordering fragments and a unique tie breaker."""
+    statement = SELECTED + """
+        SELECT sale_id, sale_date AS date, product, category, quantity, unit_price,
+               quantity::numeric * unit_price AS amount
+        FROM selected ORDER BY """ + SORTS[sort] + ", sale_id LIMIT %s OFFSET %s"
+    with conn.cursor(row_factory=dict_row) as cursor:
+        return cursor.execute(statement, (*filters.params(), limit, offset)).fetchall()
