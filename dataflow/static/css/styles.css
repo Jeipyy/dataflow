@@ -17,6 +17,8 @@
   --motion-slow:340ms; --motion-chart:620ms; --motion-count:760ms;
   --ease-out:cubic-bezier(.22,1,.36,1); --ease-in-out:cubic-bezier(.4,0,.2,1);
   --feedback:var(--motion-fast) var(--ease-in-out);
+  --theme-shift:var(--motion-normal) var(--ease-in-out);
+  background-color:var(--bg);
   color-scheme:light;
 }
 :root[data-theme=dark] {
@@ -107,9 +109,26 @@ aside .marked [aria-current] {background:transparent}
 aside [aria-current] {font-weight:650}
 aside nav a::after {content:''; width:6px; height:6px; margin-left:auto; background:currentColor; border-radius:50%; opacity:0; transition:opacity var(--feedback)}
 aside [aria-current]::after {opacity:1}
-[data-theme] .theme {display:flex; margin-top:auto; background:var(--bg); border-radius:10px; padding:4px}
+[data-theme] .theme {position:relative; display:flex; margin-top:auto; background:var(--bg); border-radius:10px; padding:4px}
+.theme::before {
+  content:''; position:absolute; inset:4px auto 4px 4px; width:calc(50% - 4px);
+  border-radius:var(--control); background:var(--surface); box-shadow:var(--shadow),inset 0 0 0 1px var(--line);
+  transition:transform var(--theme-shift),background-color var(--theme-shift),box-shadow var(--theme-shift);
+}
+[data-theme=dark] .theme::before {transform:translateX(100%)}
+.theme button {position:relative}
 .theme button {flex:1; padding:4px; gap:5px; white-space:nowrap; min-height:36px; background:none; color:var(--muted); border-color:transparent}
-.theme button[aria-pressed=true] {background:var(--surface); box-shadow:var(--shadow); border-color:var(--line); color:var(--accent)}
+.theme button[aria-pressed=true] {color:var(--accent)}
+.theme button .icon {transition:transform var(--theme-shift)}
+.theme button[aria-pressed=false] .icon {transform:rotate(-18deg)}
+@media(hover:hover) and (pointer:fine) {
+  .theme button:enabled:hover {color:var(--accent); background:transparent}
+}
+/* Keep text and its surface on the same clock when switching palettes. */
+:where(html,body,aside,header,.card,.theme,.badge,.notice,th,td,pre,.flow,p,small,.metric div,.bar-track) {
+  transition:background-color var(--theme-shift),color var(--theme-shift),
+    border-color var(--theme-shift),box-shadow var(--theme-shift);
+}
 main {max-width:1520px; margin:auto; padding:28px clamp(20px,2.4vw,40px) 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap)}
 .heading {min-height:var(--header); margin-bottom:4px}
 .heading p {margin-top:4px}
@@ -148,7 +167,8 @@ tbody tr:hover {background:color-mix(in srgb,var(--tint),transparent 50%)}
   [data-theme] aside {
     display:flex; position:fixed; width:min(280px,90vw); transform:translateX(-100%);
     visibility:hidden; pointer-events:none;
-    transition:transform var(--motion-normal) var(--ease-out),visibility 0s var(--motion-normal);
+    transition:transform var(--motion-normal) var(--ease-out),visibility 0s var(--motion-normal),
+      background-color var(--theme-shift),border-color var(--theme-shift);
   }
   .menu {overflow:hidden}
   .menu aside {visibility:visible; pointer-events:auto; transform:none; transition-delay:0s}

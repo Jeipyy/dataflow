@@ -11,7 +11,8 @@
 .metric:nth-child(4) {--color:var(--amber)}
 @media(hover:hover) and (pointer:fine) {
   .metric {
-    transition:transform var(--motion-normal) var(--ease-out),box-shadow var(--feedback),border-color var(--feedback);
+    transition:transform var(--motion-normal) var(--ease-out),box-shadow var(--feedback),
+      border-color var(--feedback),background-color var(--theme-shift),color var(--theme-shift);
   }
   .metric div span {transition:background-color var(--feedback)}
   .metric:hover {
