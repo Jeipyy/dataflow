@@ -22,7 +22,7 @@ SHARED = (
     "vendor/inter.woff2",
     "vendor/inter-LICENSE.txt",
 )
-STATIC = ("app.js", "analytics.js", "dashboard.js", "ui.js", "demo.css")
+STATIC = ("app.js", "analytics.js", "dashboard.js", "ui.js", "demo.css", "sales.js", "export.js")
 EXAMPLES = {
     "sample": "Ventas de ejemplo",
     "invalid": "Archivo con incidencias",

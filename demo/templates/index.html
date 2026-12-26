@@ -1,6 +1,19 @@
 {% from "_ui.html" import icon %}
 {% set repo = 'https://github.com/Jeipyy/dataflow' %}
-{% set pages = [('dashboard','Dashboard','dashboard')] %}
+{% set pages = [('dashboard','Dashboard','dashboard'),('sales','Ventas','sales')] %}
+{% macro sales_table(label) %}
+<div class="scroll" tabindex="0" role="region" aria-label="{{ label }}">
+  <table class="sales">
+    <thead><tr><th>ID</th><th>Fecha</th><th>Producto</th><th>Categoría</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+<div class="row pager">
+  <button class="secondary">Anterior</button>
+  <span role="status"></span>
+  <button class="secondary">Siguiente</button>
+</div>
+{% endmacro %}
 {% macro brand() %}<a class="brand" href="#dashboard"><img src="static/mark.svg" alt="" width="34" height="34">DataFlow</a>{% endmacro %}
 {% macro filters() %}
   <label>Desde<input type="date" name="start" max="9999-12-31"></label>
@@ -56,6 +69,9 @@
         <div class="actions"><h1>{{ label }}</h1><span class="badge neutral">Demo interactiva</span></div>
         <p>Explora DataFlow con datos ficticios. Los cambios de esta demostración no afectan a otros visitantes.</p>
       </div>
+      {% if path == 'sales' %}
+      <button id="export">{{ icon('download') }}Exportar CSV</button>
+      {% endif %}
     </div>
     {% include path ~ '.html' %}
   </div>

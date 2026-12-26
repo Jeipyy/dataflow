@@ -1,9 +1,13 @@
 import {dashboard} from './dashboard.js';
+import {explorer} from './sales.js';
 import {$} from './ui.js';
 
 function start(examples) {
   const state = {rows:examples.demo.records};
-  const pages = new Map([['dashboard', dashboard(state)]]);
+  const pages = new Map([
+    ['dashboard', dashboard(state)],
+    ['sales', explorer(state)]
+  ]);
 
   function navigate() {
     const hash = location.hash.slice(1);

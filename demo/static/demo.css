@@ -4,6 +4,11 @@
 .empty button {margin:auto}
 .ring b {overflow-wrap:anywhere}
 #volume {margin-top:12px}
+button:disabled {opacity:.55; cursor:default}
+.explorer button {grid-column:span 2}
+.pager {margin-top:12px}
+.sales td:last-child {font-weight:620}
+.scroll {overscroll-behavior-x:contain}
 #ranking .row {font-size:var(--sm); margin-top:10px}
 @media(max-width:760px) {
   .heading p {display:block; font-size:var(--xs)}

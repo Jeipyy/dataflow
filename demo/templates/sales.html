@@ -1,0 +1,22 @@
+<form class="card controls explorer" id="search">
+  <label class="search">Producto o ID<input type="search" name="q" placeholder="Buscar ventas" maxlength="200"></label>
+  <label>Ordenar por<select name="sort">
+    <option value="date_desc">Más recientes</option><option value="date_asc">Más antiguas</option>
+    <option value="amount_desc">Mayor importe</option><option value="amount_asc">Menor importe</option>
+  </select></label>
+  <label>Filas por página<select name="size"><option>10</option><option selected>20</option><option>50</option></select></label>
+  {{ filters() }}
+</form>
+<p id="search-error" class="notice warning" role="alert" hidden></p>
+<section class="card stack" id="matches">
+  <div class="row">
+    <h2>Ventas registradas <span class="badge neutral"></span></h2>
+    <small>La descarga incluye todas las coincidencias.</small>
+  </div>
+  {{ sales_table('Ventas registradas') }}
+</section>
+<section class="card empty" id="no-matches" hidden>
+  {{ icon('sales') }}<h2>No hay coincidencias</h2>
+  <p>Prueba con otro producto o amplía el rango de fechas.</p>
+  <button type="reset" form="search">Ver todas las ventas</button>
+</section>
