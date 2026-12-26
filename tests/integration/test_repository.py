@@ -21,7 +21,8 @@ def test_reimport_and_conflict(db, sample):
     changed = save_import(db, data)
     assert changed.conflict_ids == ["S001"] and len(changed.existing_ids) == 19
     assert db.execute("SELECT quantity, import_id FROM sales WHERE sale_id='S001'").fetchone() == (
-        3, first.import_id
+        3,
+        first.import_id,
     )
     assert db.execute("SELECT count(*) FROM sales").fetchone() == (20,)
     history = import_history(db)

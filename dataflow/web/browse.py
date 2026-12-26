@@ -29,7 +29,9 @@ def _links(page, size, total):
         return request.path + "?" + urlencode(dict(request.args, page=number))
 
     return {
-        "page": page, "size": size, "total": total,
+        "page": page,
+        "size": size,
+        "total": total,
         "pages": (total + size - 1) // size,
         "previous": link(page - 1) if page > 1 else None,
         "next_page": link(page + 1) if page * size < total else None,
@@ -65,8 +67,15 @@ def sales():
     categories = queries.categories(conn)
     total = queries.count_sales(conn, selected)
     records = queries.sales_page(conn, selected, sort, size, (page - 1) * size)
-    return render_template("sales.html", title="Ventas", records=records, selected=selected,
-                           categories=categories, sort=sort, **_links(page, size, total))
+    return render_template(
+        "sales.html",
+        title="Ventas",
+        records=records,
+        selected=selected,
+        categories=categories,
+        sort=sort,
+        **_links(page, size, total),
+    )
 
 
 @browse.get("/imports")
@@ -79,5 +88,6 @@ def history():
     conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
     total = conn.execute("SELECT count(*) FROM imports").fetchone()[0]
     records = import_history(conn, size, (page - 1) * size)
-    return render_template("history.html", title="Importaciones", records=records,
-                           **_links(page, size, total))
+    return render_template(
+        "history.html", title="Importaciones", records=records, **_links(page, size, total)
+    )

@@ -10,8 +10,12 @@ def test_demo_database(db, web_client, monkeypatch):
     db.execute("SELECT set_config('search_path', %s, false)", (namespace,))
     assert load_demo(db).inserted_rows == 1000
     assert totals(db) == {
-        "sales": 1000, "units": 2350, "revenue": 106510000,
-        "average_ticket": 106510, "products": 10, "categories": 5,
+        "sales": 1000,
+        "units": 2350,
+        "revenue": 106510000,
+        "average_ticket": 106510,
+        "products": 10,
+        "categories": 5,
     }
     monkeypatch.setenv("PGOPTIONS", "-c search_path=" + namespace)
     page = web_client.get("/dashboard")

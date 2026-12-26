@@ -19,8 +19,12 @@ def register_errors(app):
 
     @app.errorhandler(HTTPException)
     def http_error(error):
-        messages = {404: "No encontramos esta página.", 413: "El archivo supera los 5 MiB o la solicitud es demasiado grande.",
-                    405: "Método no permitido.", 410: "Vista previa vencida, utilizada o inexistente."}
+        messages = {
+            404: "No encontramos esta página.",
+            413: "El archivo supera los 5 MiB o la solicitud es demasiado grande.",
+            405: "Método no permitido.",
+            410: "Vista previa vencida, utilizada o inexistente.",
+        }
         return error_page(error.code, messages.get(error.code, "Solicitud incorrecta."))
 
     @app.errorhandler(ConfigurationError)

@@ -27,10 +27,16 @@ def generate(destination: Path) -> None:
                 item = rng.choice(catalog)
                 price = int(item["unit_price"])
                 sizes = (1, 1, 1, 2) if price >= 100000 else (1, 1, 2, 2, 3, 4, 5)
-                writer.writerow([
-                    f"D{number:04}", date(2026, month, day), item["product"],
-                    item["category"], rng.choice(sizes), price,
-                ])
+                writer.writerow(
+                    [
+                        f"D{number:04}",
+                        date(2026, month, day),
+                        item["product"],
+                        item["category"],
+                        rng.choice(sizes),
+                        price,
+                    ]
+                )
 
 
 if __name__ == "__main__":

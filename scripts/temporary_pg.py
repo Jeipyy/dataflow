@@ -28,18 +28,36 @@ def _temporary_server(binaries, root):
         key_file = Path(folder) / "init"
         key_file.write_text(secret, encoding="ascii")
         subprocess.run(
-            [binaries / "initdb", "-D", data, "-U", "df_test", "--auth=scram-sha-256",
-             "--pwfile", key_file, "--no-locale", "-E", "UTF8"],
-            env=env, check=True, creationflags=flags,
+            [
+                binaries / "initdb",
+                "-D",
+                data,
+                "-U",
+                "df_test",
+                "--auth=scram-sha-256",
+                "--pwfile",
+                key_file,
+                "--no-locale",
+                "-E",
+                "UTF8",
+            ],
+            env=env,
+            check=True,
+            creationflags=flags,
         )
     ctl = [binaries / "pg_ctl", "-D", data, "-w"]
     options = f"-h 127.0.0.1 -p {port}"
     if os.name != "nt":
         options += " -c unix_socket_directories=''"
-    subprocess.run(ctl + ["-l", root / "server.log", "-o", options, "start"],
-                   env=env, check=True, creationflags=flags)
+    subprocess.run(
+        ctl + ["-l", root / "server.log", "-o", options, "start"],
+        env=env,
+        check=True,
+        creationflags=flags,
+    )
     try:
-        yield dict(HOST="127.0.0.1", PORT=str(port), USER="df_test", NAME="postgres",
-                   PASSWORD=secret)
+        yield dict(
+            HOST="127.0.0.1", PORT=str(port), USER="df_test", NAME="postgres", PASSWORD=secret
+        )
     finally:
         subprocess.run(ctl + ["-m", "fast", "stop"], env=env, check=True, creationflags=flags)

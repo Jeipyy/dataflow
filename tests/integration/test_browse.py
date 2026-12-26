@@ -39,9 +39,9 @@ def test_history(db, web_client, sample):
 
 
 def test_sort_and_download_links(web_client, db, sample):
+    import re
     from html import unescape
     from urllib.parse import parse_qs, urlsplit
-    import re
 
     save_import(db, process_sales_csv(sample))
     page = web_client.get("/sales?q=monitor&category=Monitores&sort=amount_desc&size=10")

@@ -1,7 +1,7 @@
 """Sales indicators in CLP for converted Python records."""
 
 from collections.abc import Sequence
-from decimal import Decimal, ROUND_HALF_UP, localcontext
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from .sales_parser import ParsedSale
 

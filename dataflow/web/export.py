@@ -28,17 +28,25 @@ def download(conn, selected, sort):
         writer.writerow(("sale_id", "date", "product", "category", "quantity", "unit_price"))
         with conn.cursor(name="export_sales") as cursor:
             cursor.itersize = 500
-            cursor.execute(SELECTED + """
+            cursor.execute(
+                SELECTED
+                + """
                 SELECT sale_id, sale_date, product, category, quantity, unit_price,
                        quantity::numeric * unit_price AS amount
-                FROM selected ORDER BY """ + SORTS[sort] + ", sale_id", selected.params())
+                FROM selected ORDER BY """
+                + SORTS[sort]
+                + ", sale_id",
+                selected.params(),
+            )
             for code, day, product, category, quantity, price, _ in cursor:
-                writer.writerow((safe_text(code), day, safe_text(product),
-                                 safe_text(category), quantity, price))
+                writer.writerow(
+                    (safe_text(code), day, safe_text(product), safe_text(category), quantity, price)
+                )
         text.detach()
         output.seek(0)
-        response = send_file(output, mimetype="text/csv", as_attachment=True,
-                             download_name="dataflow-ventas.csv")
+        response = send_file(
+            output, mimetype="text/csv", as_attachment=True, download_name="dataflow-ventas.csv"
+        )
         response.cache_control.no_store = True
         return response
     except Exception:

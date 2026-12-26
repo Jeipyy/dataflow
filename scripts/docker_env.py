@@ -13,7 +13,9 @@ def generate(path: Path) -> None:
         "POSTGRES_PASSWORD": secrets.token_hex(24),
         "SECRET_KEY": secrets.token_hex(32),
     }
-    with open(path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)) as output:
+    with open(
+        path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)
+    ) as output:
         for name, value in values.items():
             print(f"{name}={value}", file=output)
 

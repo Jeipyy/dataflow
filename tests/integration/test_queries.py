@@ -8,7 +8,12 @@ from dataflow.etl.pipeline import process_sales_csv
 def test_analytics(db, sample):
     assert not any(queries.totals(db).values())
     assert queries.monthly_revenue(db) == {}
-    assert queries.product_units(db) == queries.product_revenue(db) == queries.category_revenue(db) == []
+    assert (
+        queries.product_units(db)
+        == queries.product_revenue(db)
+        == queries.category_revenue(db)
+        == []
+    )
     result = process_sales_csv(sample)
     save_import(db, result)
     metrics = result.metrics
@@ -25,8 +30,10 @@ def test_analytics(db, sample):
 
 def test_wide_product(db, tmp_path):
     path = tmp_path / "large.csv"
-    path.write_text("sale_id,date,product,category,quantity,unit_price\n"
-                    "01,2024-02-29,NA,Example,1000000,100000000\n")
+    path.write_text(
+        "sale_id,date,product,category,quantity,unit_price\n"
+        "01,2024-02-29,NA,Example,1000000,100000000\n"
+    )
     save_import(db, process_sales_csv(path))
     assert queries.totals(db)["revenue"] == 10**14
     assert queries.product_revenue(db) == [("NA", 10**14)]

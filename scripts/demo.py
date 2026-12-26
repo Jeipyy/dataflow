@@ -11,6 +11,7 @@ from dataflow import create_app
 from dataflow.database.connection import connect
 from dataflow.database.repository import save_import
 from dataflow.etl.pipeline import process_sales_csv
+
 from .temporary_pg import isolated_server
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,19 +25,27 @@ def load_demo(conn):
 
 def main():
     parser = argparse.ArgumentParser(description="Demostración local temporal de DataFlow")
-    parser.add_argument("--pg-bin", required=True, type=Path, help="Directorio de binarios PostgreSQL")
+    parser.add_argument(
+        "--pg-bin", required=True, type=Path, help="Directorio de binarios PostgreSQL"
+    )
     parser.add_argument("--port", default=5001, type=int)
     args = parser.parse_args()
     for key in list(os.environ):
         if key.startswith("PG"):
             del os.environ[key]
-    with isolated_server(args.pg_bin.resolve()) as settings, tempfile.TemporaryDirectory() as folder:
+    with (
+        isolated_server(args.pg_bin.resolve()) as settings,
+        tempfile.TemporaryDirectory() as folder,
+    ):
         config = {"DB_" + k: v for k, v in settings.items()}
         app = create_app({**config, "UPLOAD_DIR": folder, "SESSION_COOKIE_NAME": "dataflow_demo"})
         with connect(config) as conn:
             saved = load_demo(conn)
         with make_server("127.0.0.1", args.port, app, threaded=True) as server:
-            print(f"{saved.inserted_rows} ventas. http://127.0.0.1:{server.server_port} · Ctrl+C para salir", flush=True)
+            print(
+                f"{saved.inserted_rows} ventas. http://127.0.0.1:{server.server_port} · Ctrl+C para salir",
+                flush=True,
+            )
             server.serve_forever()
 
 

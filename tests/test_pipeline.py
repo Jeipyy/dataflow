@@ -14,7 +14,9 @@ def test_sample(sample, sales):
 
 def test_mixed(tmp_path):
     path = tmp_path / "mix.csv"
-    path.write_text(",".join(FIELDS) + """
+    path.write_text(
+        ",".join(FIELDS)
+        + """
 001,2026-02-30, ,Y,0,5
  001 ,2026-02-01,A  B,Y,1,5
 001,2026-02-01,A B,Y,1,5
@@ -24,7 +26,9 @@ ABC,2026-01-01,NA,null,1,5
 abc,2026-01-01,NA,null,1,5
 short,1
 long,2,3,4,5,6,7
-""", encoding="utf8")
+""",
+        encoding="utf8",
+    )
     result = process_sales_csv(path)
     assert result.status == "partial"
     assert result.total_rows == 9 and result.valid_rows == 3
@@ -32,7 +36,14 @@ long,2,3,4,5,6,7
     assert [s["sale_id"] for s in result.records] == ["001", "ABC", "abc"]
     assert result.metrics["revenue"] == 15
     assert [e.code for e in result.errors] == [
-        "calendar", "blank", "range", "duplicate", "conflict", "duplicate", "width", "width"
+        "calendar",
+        "blank",
+        "range",
+        "duplicate",
+        "conflict",
+        "duplicate",
+        "width",
+        "width",
     ]
     assert result.errors[-1].sale_id == "long"
 
