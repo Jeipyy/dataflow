@@ -30,3 +30,24 @@ def test_unavailable_and_invalid_filters():
     assert client.get("/dashboard?start=2026-02-30").status_code == 400
     assert client.get("/dashboard?start=2026-05-01&end=2026-01-01").status_code == 400
     assert client.get("/about").status_code == 200
+
+
+def test_connection_lifecycle_on_failure(monkeypatch):
+    from unittest.mock import Mock
+
+    import psycopg
+
+    from dataflow.web import get_db
+
+    connection = Mock()
+    monkeypatch.setattr("dataflow.web.connect", lambda config: connection)
+    app = create_app({"TESTING": True})
+
+    @app.get("/failure")
+    def failure():
+        assert get_db() is get_db()
+        raise psycopg.OperationalError("private diagnostic")
+
+    response = app.test_client().get("/failure")
+    assert response.status_code == 503 and b"private diagnostic" not in response.data
+    connection.close.assert_called_once()
