@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% macro ranking(title, items, money=true) %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  {% for label, value in items %}
+  <div class="pair"><span>{{ label }}</span><strong>{{ value|clp if money else value }}</strong></div>
+  {% endfor %}
+</section>
+{% endmacro %}
+{% block content %}
+<form class="card controls">{% include "_filters.html" %}</form>
+{% if stats.sales %}
+<div class="grid totals">
+  {% for name, value in [('Ingresos',stats.revenue|clp),('Ventas',stats.sales),('Unidades', stats.units),('Ticket promedio',stats.average_ticket|clp),('Productos',stats.products),('Categorías',stats.categories)] %}
+  <div class="card stat">{{ name }}<strong>{{ value }}</strong></div>
+  {% endfor %}
+</div>
+<div class="grid">
+<section class="card"><h2>Ingresos mensuales</h2>
+  {% for month, amount in months.items() %}
+  <div class="pair"><span>{{ month }}</span><strong>{{ amount|clp }}</strong></div>
+  <meter aria-label="Ingresos de {{ month }}" min="0" max="{{ months.values()|max }}" value="{{ amount }}"></meter>
+  {% endfor %}
+</section>
+{{ ranking("Ingresos por categoría", groups) }}
+{{ ranking("Más vendidos · unidades", units, false) }}
+{{ ranking("Productos por ingresos", products) }}
+</div>
+{% else %}
+<section class="card">
+{% if categories %}No hay ventas para los filtros seleccionados.{% else %}Todavía no hay ventas almacenadas.{% endif %}
+</section>
+{% endif %}
+<section class="card"><h2>Últimas importaciones · todos los archivos</h2>
+{% for row in recent %}
+<div class="pair"><span>{{ row.filename }}</span><span>{{ row.imported_at.strftime('%d/%m/%Y') }} · {{ row.inserted_rows }} insertadas</span></div>
+{% else %}Sin importaciones.{% endfor %}
+</section>
+{% endblock %}

@@ -8,6 +8,7 @@ def create_app(test_config=None):
 
     from .config import settings
     from .web import close_db, pages, clp
+    from .web.dashboard import dashboard
     from .web.errors import register_errors
 
     app = Flask(__name__)
@@ -18,5 +19,6 @@ def create_app(test_config=None):
     app.teardown_appcontext(close_db)
     app.add_template_filter(clp)
     app.register_blueprint(pages)
+    app.register_blueprint(dashboard)
     register_errors(app)
     return app

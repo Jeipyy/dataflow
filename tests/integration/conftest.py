@@ -68,3 +68,12 @@ def db(cluster, monkeypatch):
         with conn.transaction():
             conn.execute(schema.read_text(encoding="utf8"))
         yield conn
+
+
+@pytest.fixture
+def web_client(db, monkeypatch, tmp_path):
+    from dataflow import create_app
+
+    schema = db.execute("SELECT current_schema()").fetchone()[0]
+    monkeypatch.setenv("PGOPTIONS", "-c search_path=" + schema)
+    return create_app({"TESTING": True, "UPLOAD_DIR": tmp_path}).test_client()

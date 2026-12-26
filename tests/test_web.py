@@ -22,3 +22,11 @@ def test_internal_error_is_private():
 
     response = app.test_client().get("/failure")
     assert response.status_code == 500 and b"private diagnostic" not in response.data
+
+
+def test_unavailable_and_invalid_filters():
+    client = create_app({"DB_HOST": None}).test_client()
+    assert client.get("/dashboard").status_code == 503
+    assert client.get("/dashboard?start=2026-02-30").status_code == 400
+    assert client.get("/dashboard?start=2026-05-01&end=2026-01-01").status_code == 400
+    assert client.get("/about").status_code == 200

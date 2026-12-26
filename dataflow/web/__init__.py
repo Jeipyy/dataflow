@@ -31,7 +31,7 @@ def clp(value):
 
 @pages.get("/")
 def index():
-    return redirect(url_for("pages.about"))
+    return redirect(url_for("dashboard.overview"))
 
 
 @pages.get("/health")
