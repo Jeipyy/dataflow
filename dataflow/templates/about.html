@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block action %}<a class="button" href="/sample">Descargar CSV de ejemplo</a>{% endblock %}
+{% block content %}
+<section class="card prose">
+<h2>De archivos de ventas a indicadores</h2>
+<p>DataFlow convierte ventas en pesos chilenos en indicadores comparables. Detecta filas incompletas y ventas repetidas antes de sumarlas.</p>
+<h2>Cómo preparar tu archivo</h2>
+<p>Usa un CSV UTF-8 separado por comas, de hasta 5 MiB y 50.000 ventas. Incluye las seis columnas en cualquier orden.</p>
+<pre>sale_id,date,product,category,quantity,unit_price
+S001,2026-01-05,Mouse Inalámbrico,Periféricos,3,15000</pre>
+<p>Usa un identificador de hasta 64 caracteres, fecha AAAA-MM-DD, producto y categoría. La cantidad y el precio unitario son enteros positivos sin puntos, símbolos ni ceros iniciales. Máximos de 1.000.000 de unidades y $100.000.000 por unidad.</p>
+<h2>Qué ocurre al importar</h2>
+<p>El proceso ETL extrae las filas, normaliza espacios, convierte fechas y números y calcula los importes con Pandas. Solo la confirmación guarda ventas en PostgreSQL.</p>
+<p>La primera venta válida de cada identificador se conserva. Una repetición idéntica es un duplicado y una diferente es un conflicto. Se distinguen mayúsculas y ceros iniciales. Nunca se sobrescriben ventas existentes.</p>
+<p>Construido con Python, Flask, Jinja, Pandas, Psycopg y PostgreSQL. <a href="https://github.com/Jeipyy/dataflow">Ver en GitHub</a></p>
+</section>
+{% endblock %}

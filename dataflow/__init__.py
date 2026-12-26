@@ -1,1 +1,22 @@
 """DataFlow application package."""
+
+
+def create_app(test_config=None):
+    """Build the web app without starting a server or opening a database."""
+    from flask import Flask
+    from flask_wtf import CSRFProtect
+
+    from .config import settings
+    from .web import close_db, pages, clp
+    from .web.errors import register_errors
+
+    app = Flask(__name__)
+    app.config.from_mapping(settings())
+    if test_config:
+        app.config.update(test_config)
+    CSRFProtect(app)
+    app.teardown_appcontext(close_db)
+    app.add_template_filter(clp)
+    app.register_blueprint(pages)
+    register_errors(app)
+    return app

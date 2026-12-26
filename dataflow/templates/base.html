@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · DataFlow</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#48dfc4" d="M1 11h7v19H1zm11-9h7v28h-7zm11 6h7v15h-7z"/></svg>DataFlow</a>
+  <nav aria-label="Principal">
+  {% for path, label in [('/about','Acerca de')] %}
+    <a href="{{ path }}" {% if request.path.startswith(path) %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  </nav>
+</div></header>
+<main class="wrap">
+  <div class="heading"><h1>{{ title }}</h1>{% block action %}{% endblock %}</div>
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>
