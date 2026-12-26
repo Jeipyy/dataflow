@@ -5,7 +5,12 @@
 .category {flex:1.3; min-width:184px}
 .filters small {flex-basis:100%}
 .metrics,.visuals {display:grid; gap:var(--gap); grid-template-columns:repeat(4,minmax(0,1fr))}
-.metric {position:relative; container-type:inline-size; --color:var(--accent)}
+.metric {
+  position:relative; container-type:inline-size; --color:var(--accent);
+  display:grid; grid-template-columns:minmax(0,max-content) minmax(0,1fr);
+  grid-template-rows:auto 1fr; align-content:start;
+}
+.metric>div {grid-column:1/-1}
 .metric:nth-child(2) {--color:var(--teal)}
 .metric:nth-child(3) {--color:var(--blue)}
 .metric:nth-child(4) {--color:var(--amber)}
@@ -28,7 +33,7 @@
 .metric-reading {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap}
 .metric strong {font-variant-numeric:tabular-nums}
 .metric strong {font-weight:690; font-size:clamp(19px,12cqw,30px); display:inline-block; margin-top:10px; letter-spacing:-.045em; line-height:1.25; max-width:100%}
-.spark {width:31%; height:26px; float:right; margin-top:14px; color:var(--color)}
+.spark {width:min(31cqw,90%); min-width:0; height:26px; justify-self:end; margin-top:14px; color:var(--color)}
 .metric:first-child .spark {display:none}
 .visuals {grid-template-columns:minmax(0,1.85fr) minmax(346px,1fr)}
 .plot {position:relative; height:276px; margin:20px 0 8px}
