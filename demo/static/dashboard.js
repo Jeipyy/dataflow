@@ -79,8 +79,5 @@ export function dashboard(state) {
   }
   for (const field of [start, end]) field.addEventListener('input', () => { period.value = 'custom'; });
   liveForm(form, render);
-  document.addEventListener('themechange', () => {
-    if (form.closest('[data-page]').hidden === false) render();
-  });
   return {show() { categories(form, state.rows); render(); }, leave:cards.finish};
 }

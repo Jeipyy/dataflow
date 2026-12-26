@@ -1,9 +1,37 @@
-function drawSalesCharts({months, groups}) {
+const chartMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let chartSeries;
+
+function refreshCharts() {
+  if (chartSeries && document.querySelector('#trend').getClientRects().length) {
+    drawSalesCharts(chartSeries, true);
+  }
+}
+document.addEventListener('themechange', refreshCharts);
+chartMotion.addEventListener('change', refreshCharts);
+
+function renderChart(canvas, config) {
+  const chart = Chart.getChart(canvas);
+  if (!chart || chart.config.type !== config.type) {
+    chart?.destroy();
+    return new Chart(canvas, config);
+  }
+  // Clear hover state before a filter can remove the selected point.
+  chart.stop();
+  chart.setActiveElements([]);
+  chart.tooltip.setActiveElements([], {x:0, y:0});
+  chart.data.labels = config.data.labels;
+  Object.assign(chart.data.datasets[0], config.data.datasets[0]);
+  chart.options = config.options;
+  chart.update(chartMotion.matches ? 'none' : undefined);
+  return chart;
+}
+
+function drawSalesCharts({months, groups}, refresh = false) {
+  const initial = !chartSeries;
+  chartSeries = {months, groups};
   const multipleYears = months[0].year !== months.at(-1).year;
   const labels = months.map(m => multipleYears ? m.label + ' ' + m.year : m.label);
   const compact = new Intl.NumberFormat('es-CL', { notation:'compact', maximumFractionDigits:1 });
-  Chart.getChart("trend")?.destroy();
-  Chart.getChart("ring")?.destroy();
   const style = getComputedStyle(document.documentElement);
   const color = key => style.getPropertyValue('--' + key).trim();
   const palette = ['chart','aqua','amber','blue','pink'].map(color);
@@ -14,9 +42,11 @@ function drawSalesCharts({months, groups}) {
     backgroundColor:color('ink'), titleColor:color('surface'), bodyColor:color('surface'),
     padding:12, cornerRadius:8, displayColors:false
   };
+  const duration = parseFloat(color(initial ? 'motion-chart' : refresh ? 'motion-normal' : 'motion-slow'));
   const base = {
     responsive:true, maintainAspectRatio:false,
-    animation:matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:260}
+    animation:chartMotion.matches ? false : {duration, easing:'easeOutCubic'},
+    transitions:{active:{animation:{duration:chartMotion.matches ? 0 : parseFloat(color('motion-press'))}}}
   };
   Chart.defaults.font.family = color('font');
   Chart.defaults.color = color('muted');
@@ -26,7 +56,7 @@ function drawSalesCharts({months, groups}) {
   fill.addColorStop(0, palette[0] + '42');
   fill.addColorStop(1, palette[0] + '02');
   // Numbers determine geometry only. Labels and tooltips keep preformatted CLP.
-  new Chart(canvas, {
+  renderChart(canvas, {
     type:months.length === 1 ? 'bar' : 'line',
     data:{labels, datasets:[{
       data:months.map(m => Number(m.value)), borderColor:palette[0], borderWidth:3,
@@ -48,11 +78,13 @@ function drawSalesCharts({months, groups}) {
     }
   });
   document.querySelector('.ring').hidden = false;
-  new Chart(document.querySelector('#ring'), {
+  document.querySelector('.ring div').hidden = false;
+  renderChart(document.querySelector('#ring'), {
     type:'doughnut',
     data:{labels:groups.map(g => g.label), datasets:[{
       data:groups.map(g => Number(g.value)), backgroundColor:colors,
-      borderColor:color('surface'), borderWidth:groups.length > 1 ? 2 : 0
+      borderColor:color('surface'), borderWidth:groups.length > 1 ? 2 : 0,
+      hoverOffset:groups.length > 1 ? 4 : 0
     }]},
     options:{...base,cutout:'72%',plugins:{legend:{display:false},
       tooltip:{...tooltip,bodyFont:{size:11},callbacks:{
