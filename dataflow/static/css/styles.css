@@ -1,0 +1,154 @@
+@font-face {
+  font-family: Inter;
+  src: url('../vendor/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --bg:#f6f8fc; --surface:white; --ink:#121b31; --muted:#596780; --line:#dfe5ef;
+  --accent:#4f46e5; --hover:#4338ca; --tint:#eeedff; --teal:#087e75;
+  --good:#157544; --warn:#994909; --bad:#bd263d; --focus:#2563eb;
+  --chart:#574bf1; --aqua:#0eaa99; --amber:#f5a524; --blue:#4594f6; --pink:#ed6995;
+  --font:Inter,system-ui,sans-serif; --xs:12px; --sm:13px; --body:14px; --title:17px;
+  --gap:16px; --pad:20px; --side:228px; --header:64px; --radius:13px; --control:8px;
+  --shadow:0 2px 4px #18244204,0 1px 2px #18244204; --speed:150ms ease;
+  color-scheme:light;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --bg:#0b1120; --surface:#151f32; --ink:#f1f5ff; --muted:#adbcd2; --line:#2b3950;
+  --accent:#afaaff; --hover:#c6c4ff; --tint:#292951; --teal:#4edaca;
+  --good:#63e3a2; --warn:#ffc67a; --bad:#ff91a2; --focus:#75c5ff;
+  --chart:#958cff; --aqua:#33cbb7; --amber:#ffb955; --blue:#60aaff; --pink:#ff82af;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; padding-left:var(--side); color:var(--ink); background:var(--bg);
+  font:var(--body)/1.5 var(--font); font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+h1,h2,p {margin:0}
+h1 {font-size:29px; letter-spacing:-1.1px; line-height:1.25}
+h2 {font-size:var(--title); letter-spacing:-.45px; font-weight:650}
+p,small {color:var(--muted)}
+small {font-size:var(--xs)}
+a {color:var(--accent); font-weight:560; text-decoration:none}
+a:hover {color:var(--hover); text-decoration:underline}
+a,button,.button {transition:background var(--speed),color var(--speed)}
+.icon {width:18px; height:18px; flex:none; vertical-align:middle}
+button,.button,.brand,aside a,.actions,.row,.heading,.notice {
+  display:flex; align-items:center; gap:8px;
+}
+.row,.heading {justify-content:space-between}
+.heading,.actions,.row {flex-wrap:wrap}
+button,.button {
+  justify-content:center; min-height:40px; padding:8px 16px; font:600 var(--sm) var(--font);
+  border:1px solid transparent; border-radius:var(--control); color:white; background:#5046e5;
+  cursor:pointer;
+}
+button:hover,.button:hover {color:white; background:#4137c6; text-decoration:none}
+.secondary,#open,#close,.theme button {background:var(--surface); border-color:var(--line); color:var(--ink)}
+.secondary:hover,#open:hover,#close:hover {color:var(--accent); background:var(--tint)}
+:focus-visible {outline:3px solid var(--focus); outline-offset:2px}
+.skip {position:fixed; left:12px; top:-100px; z-index:5; padding:12px; background:var(--surface)}
+.skip:focus {top:12px}
+.mobile,#close,.shade,.theme {display:none}
+aside {
+  position:fixed; inset:0 auto 0 0; width:var(--side); background:var(--surface);
+  border-right:1px solid var(--line); display:flex; flex-direction:column; padding:24px 16px;
+  overflow:auto; z-index:4;
+}
+[data-theme=dark] aside {background:#10192b}
+.brand {font-size:22px; color:var(--ink); font-weight:740; letter-spacing:-.9px; padding-left:10px; gap:10px}
+.brand:hover {text-decoration:none}
+aside small {display:block; margin:36px 12px 12px; text-transform:uppercase; font-weight:640; font-size:10.5px; letter-spacing:1.15px}
+aside nav a {color:var(--muted); padding:12px 14px; margin:4px 0; gap:12px; border-radius:9px}
+aside nav a:hover,aside [aria-current] {background:var(--tint); color:var(--accent); text-decoration:none}
+aside [aria-current] {font-weight:650}
+aside [aria-current]::after {content:''; width:6px; height:6px; margin-left:auto; background:currentColor; border-radius:50%}
+[data-theme] .theme {display:flex; margin-top:auto; background:var(--bg); border-radius:10px; padding:4px}
+.theme button {flex:1; padding:4px; gap:5px; white-space:nowrap; min-height:36px; background:none; color:var(--muted); border-color:transparent}
+.theme button[aria-pressed=true] {background:var(--surface); box-shadow:var(--shadow); border-color:var(--line); color:var(--accent)}
+main {max-width:1520px; margin:auto; padding:28px clamp(20px,2.4vw,40px) 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap)}
+.heading {min-height:var(--header); margin-bottom:4px}
+.heading p {margin-top:4px}
+.card,.notice {background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:var(--pad); box-shadow:var(--shadow); min-width:0}
+.grid,.stack {display:grid; gap:var(--gap); min-width:0}
+.grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.stack {align-content:start; grid-template-columns:minmax(0,1fr)}
+.controls {display:flex; flex-wrap:wrap; gap:12px; align-items:end}
+label {display:grid; gap:6px; font-size:var(--xs); font-weight:580; flex:1; min-width:135px}
+input,select {color:var(--ink); background:var(--surface); font:450 var(--sm) var(--font); border:1px solid color-mix(in srgb,var(--line),var(--muted) 20%); border-radius:var(--control); min-height:40px; padding:8px 10px; min-width:0; width:100%}
+input:hover,select:hover {border-color:var(--muted)}
+.scroll,pre {overflow:auto; min-width:0}
+table {width:100%; border-collapse:collapse; text-align:left; font-size:var(--sm)}
+th,td {padding:13px 14px; white-space:nowrap; border-bottom:1px solid var(--line)}
+th {background:var(--bg); font-size:var(--xs); font-weight:600; color:var(--muted)}
+tbody tr:hover {background:color-mix(in srgb,var(--tint),transparent 50%)}
+.badge,.notice {color:var(--good); background:color-mix(in srgb,currentColor 9%,var(--surface))}
+.badge {border-radius:6px; font-size:var(--xs); padding:4px 8px; font-weight:550}
+.partial,.pending {color:var(--warn)}
+.warning,.rejected {color:var(--bad)}
+.empty {text-align:center; padding:64px 20px}
+.empty>.icon {width:40px; height:40px; color:var(--accent); margin-bottom:16px}
+.empty p {margin:8px auto 20px; max-width:60ch}
+.empty a {display:inline-flex}
+@media(max-width:1150px) {
+  :root {--side:204px; --pad:16px; --gap:12px}
+}
+@media(max-width:900px) {
+  body {padding:0}
+  aside {position:static; width:auto}
+  [data-theme] aside {display:none; position:fixed; width:min(280px,90vw)}
+  .menu {overflow:hidden}
+  .menu aside,#close,[data-theme] .mobile {display:flex}
+  .menu .shade {display:block; position:fixed; inset:0; background:#08102680; z-index:3}
+  .mobile {align-items:center; justify-content:space-between; background:var(--surface); height:var(--header); padding:0 16px; border-bottom:1px solid var(--line)}
+  .brand {padding:0; font-size:20px}
+  #open,#close {padding:10px}
+  main {padding:20px 16px 48px}
+}
+@media(max-width:700px) {
+  .grid {grid-template-columns:minmax(0,1fr)}
+  h1 {font-size:24px}
+  .heading {gap:12px}
+  .heading p {font-size:var(--sm)}
+  .controls {gap:8px}
+  input,select {font-size:16px}
+  button,.button {min-height:44px}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {transition-duration:0s; animation:none}
+}
+
+/* Sales, history and processing flow */
+.neutral {color:var(--accent); background:var(--tint)}
+.pager {color:var(--muted); font-size:var(--sm)}
+.sales :is(td,th):nth-child(n+5),.history :is(td,th):nth-child(n+4) {text-align:right}
+.sales td:first-child {color:var(--muted)}
+.sales td:nth-child(3) {font-weight:550}
+.history summary {color:var(--accent); cursor:pointer; font-weight:580; white-space:normal; min-width:144px}
+.history p {padding:8px 0}
+.history th,.history td {padding:14px 10px}
+pre {background:var(--bg); padding:16px; border-radius:var(--control); margin:0}
+.flow {display:flex; align-items:center; gap:12px; justify-content:space-between; background:var(--bg); border-radius:var(--control); padding:24px}
+.flow div {display:grid; justify-items:center; gap:8px; font-weight:600}
+.flow div .icon {width:26px; height:26px; color:var(--accent)}
+.flow>.icon {color:var(--muted)}
+@media(min-width:761px) {
+  .explorer {display:grid; grid-template-columns:1fr 1fr 1.2fr auto auto}
+  .explorer label {min-width:0}
+  .explorer .search {grid-column:span 2}
+  .explorer label:nth-child(3) {grid-column:span 2}
+  .explorer .button,.explorer button {padding-inline:10px}
+}
+@media(max-width:760px) {
+  .flow {flex-direction:column}
+  .flow>.icon {transform:rotate(90deg)}
+  .explorer .search,.explorer .category {flex-basis:100%}
+  .explorer label {min-width:0; flex-basis:45%}
+  .explorer label:nth-child(2) {flex-basis:100%}
+  .explorer label:nth-child(3) {flex-basis:100%}
+  .explorer input[type=date] {font-size:14px; padding:6px}
+  .explorer button,.explorer a {flex:auto}
+  .pager span {order:-1; flex-basis:100%}
+}

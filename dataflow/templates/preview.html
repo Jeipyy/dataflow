@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block assets %}<link rel="stylesheet" href="/static/css/upload.css">{% endblock %}
+{% block subtitle %}<p>{{ icon('file') }} {{ result.filename }}</p>{% endblock %}
+{% block action %}<a class="button secondary" href="/upload">{{ icon('upload') }}Elegir otro archivo</a>{% endblock %}
+{% block content %}
+<section class="card stack">
+  <div class="row"><h2>Resultado de la validación</h2><b>Recibidas: {{ result.total_rows }}</b></div>
+  {% set parts = [('valid','Válidas',result.valid_rows),('invalid','Inválidas',result.invalid_rows),('duplicate','Duplicados',result.duplicate_rows),('conflict','Conflictos',result.conflict_rows)] %}
+  <svg class="segment" aria-hidden="true" viewBox="0 0 {{ result.total_rows }} 1" preserveAspectRatio="none">
+    {% set offset = namespace(x=0) %}
+    {% for key,label,count in parts %}
+    <rect x="{{ offset.x }}" width="{{ count }}" height="1" class="{{ key }}"/>
+    {% set offset.x = offset.x + count %}
+    {% endfor %}
+  </svg>
+  <div class="actions breakdown">
+    {% for key,label,count in parts %}<span class="{{ key }}">{{ label }}: {{ count }}</span>{% endfor %}
+  </div>
+  <div class="estimate row"><b>{{ result.metrics.revenue|clp }} de ingresos potenciales · {{ result.metrics.units }} unidades</b><small>Solo ventas válidas de este archivo</small></div>
+  {% if result.valid_rows %}
+  <p>Al confirmar, PostgreSQL guardará solo ventas nuevas. Las existentes no se sobrescriben.</p>
+  <form class="actions" method="post" action="/upload/confirm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="preview" value="{{ token }}">
+    <button>{{ icon('check') }}Confirmar importación</button>
+    <button class="secondary" formaction="/upload/cancel">Cancelar</button>
+  </form>
+  {% else %}{{ alert('No hay ventas válidas para guardar. Corrige las incidencias y vuelve a cargar el archivo.',true) }}{% endif %}
+</section>
+{% if result.valid_rows %}
+<section class="card stack">
+  <div class="row"><h2>Primeras ventas válidas</h2><small>{{ [10,result.valid_rows]|min }} de {{ result.valid_rows }}</small></div>
+  {% with records=result.records[:10] %}{% include "_sales.html" %}{% endwith %}
+</section>
+{% endif %}
+{% if result.errors %}
+<section class="card stack">
+  <h2>Incidencias ({{ result.errors|length }})</h2>
+  <p>Una fila inválida puede tener varias incidencias. La lista incluye también duplicados y conflictos.</p>
+  {% if result.errors|length > 100 %}<p>Se muestran las primeras 100 incidencias.</p>{% endif %}
+  <div class="scroll" tabindex="0"><table><thead><tr><th>Registro</th><th>Línea</th><th>ID</th><th>Estado</th><th>Campo</th><th>Detalle</th></tr></thead>
+  <tbody>{% for issue in result.errors[:100] %}
+  <tr><td>{{ issue.record }}</td><td>{{ issue.line }}</td><td>{{ issue.sale_id or '—' }}</td>
+    <td><span class="badge {{ 'partial' if issue.code in ['duplicate','conflict'] else 'rejected' }}">{{ {'duplicate':'Duplicado','conflict':'Conflicto'}.get(issue.code,'Inválida') }}</span></td>
+    <td>{{ issue.field }}</td><td>{{ issue.message }}</td></tr>
+  {% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

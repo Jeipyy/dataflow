@@ -107,3 +107,80 @@ Si S001 ya existe, PostgreSQL impide insertarla otra vez. El repositorio consult
 Las pruebas de integración ejecutan el esquema en un servidor PostgreSQL temporal, contrastan consultas con la referencia y fuerzan errores para comprobar la reversión. También simulan dos conexiones que intentan guardar el mismo lote. Consulta [la guía de base de datos](database.md) para habilitarlas.
 
 El recorrido completo de S001 queda así: línea 2, registro 1, venta válida, primera aparición, 3 unidades, 45.000 CLP, una contribución al resumen y, si se solicita guardar, una única fila persistente.
+
+
+## 9. Cómo viaja S001 desde el navegador
+
+Flask es la biblioteca que recibe solicitudes HTTP y devuelve respuestas. Al arrancar con `python -m flask --app dataflow run`, Flask busca la función `create_app()` en [el paquete](../dataflow/__init__.py). Esta fábrica construye una aplicación con su configuración. Las pruebas pueden construir otra con una carpeta temporal diferente, sin iniciar un servidor.
+
+Un Blueprint es un grupo de rutas. Por ejemplo, [uploads.py](../dataflow/web/uploads.py) reúne las operaciones sobre el mismo formulario. Flask combina su prefijo `/upload` con la ruta de cada función.
+
+1. Al abrir la página, el navegador envía un **GET** a `/upload`. La función devuelve HTML. Jinja completa la plantilla con valores de Python y reutiliza la navegación de `base.html`. El escape automático muestra como texto los signos especiales que vengan de un producto.
+2. El formulario envía un **POST** con el archivo en varias partes. Flask-WTF verifica un token CSRF antes de ejecutar la ruta. El token permite distinguir una solicitud del formulario de otra enviada desde un sitio ajeno aprovechando la sesión.
+3. La sesión vincula solicitudes consecutivas mediante una cookie firmada. Firmar permite detectar cambios, pero no cifra su contenido. Por eso el navegador solo conserva datos de control del lote. El servidor guarda temporalmente el CSV con un nombre aleatorio.
+4. `process_sales_csv(path)` realiza el recorrido de los apartados anteriores. S001 aparece en la vista previa con tres unidades y $45.000. Hasta aquí PostgreSQL no ha recibido ventas.
+5. Cancelar elimina el temporal. Confirmar envía otro POST con el identificador. El servidor verifica la sesión y la huella, reclama el archivo una sola vez y repite el ETL. Nunca acepta un precio calculado por el navegador.
+6. `save_import(get_db(), result)` obtiene una conexión asociada a la solicitud y guarda el lote en una transacción. Si S001 ya estaba registrada, se compara su contenido y se conserva la original.
+7. El servidor responde con una redirección 303 y el navegador hace un GET al comprobante. Recargar esa página repite la consulta del resultado, sin volver a guardar.
+8. Al volver al dashboard se ejecutan las consultas SQL de agregación. Flask entrega los resultados a Jinja, que aplica el filtro `clp`. Si la base estaba vacía y se confirmó el archivo original, el resumen muestra 20 ventas y $2.000.000.
+
+Para estudiar el recorrido, lee primero [el formulario](../dataflow/templates/upload.html), después la función `upload`, la [vista previa](../dataflow/templates/preview.html), `confirm` y [el dashboard](../dataflow/web/dashboard.py). En [la prueba de confirmación](../tests/integration/test_uploads_db.py) el cliente Flask hace solicitudes equivalentes y verifica lo que llega a PostgreSQL.
+
+## De los controles de la página a PostgreSQL
+
+Abre la demo y elige **Monitores**. Al aplicar el filtro, el navegador solicita
+`/dashboard?category=Monitores` junto con los otros campos del formulario.
+[filters.py](../dataflow/web/filters.py) interpreta las fechas, comprueba el orden
+y crea un objeto de filtros. [queries.py](../dataflow/database/queries.py) pasa sus
+valores como parámetros a PostgreSQL. El mismo conjunto de ventas alimenta los
+indicadores, las categorías, los meses y los dos rankings. El historial reciente
+sigue mostrando todas las cargas porque cada archivo puede mezclar categorías.
+
+Los accesos rápidos rellenan fechas en UTC para evitar saltos por cambio de hora.
+La referencia es la última venta de toda la base. Para 30 días se restan 29
+porque se incluyen los dos extremos. En la demo el intervalo va del 2 al 31 de
+diciembre de 2026. Comprueba que al aplicar ese intervalo sin categoría aparecen
+124 ventas por $13.725.000. El botón Limpiar vuelve a mostrar toda la serie.
+
+### Cómo se construye la pantalla
+
+[base.html](../dataflow/templates/base.html) contiene el menú, el título y los
+bloques que cada página completa. Jinja expande los bucles en el servidor y
+escapa el texto de los archivos. Las macros de [_ui.html](../dataflow/templates/_ui.html)
+reutilizan iconos, alertas y estados vacíos. Las plantillas de ventas y vista
+previa comparten la misma tabla.
+
+[styles.css](../dataflow/static/css/styles.css) define colores, tamaños y espacios.
+CSS Grid reparte el ancho disponible. En móvil los gráficos se apilan y las tablas
+se desplazan dentro de su contenedor. [navigation.js](../dataflow/static/js/navigation.js)
+activa el panel móvil, aísla el foco del contenido de fondo y lo devuelve al botón
+al cerrar con Escape. [theme.js](../dataflow/static/js/theme.js) se carga antes de
+los estilos para elegir entre la preferencia guardada y la del sistema.
+Si el almacenamiento está bloqueado, la selección manual se conserva durante la página actual.
+
+### Del agregado al gráfico
+
+[dashboard.py](../dataflow/web/dashboard.py) recibe los totales SQL y prepara
+las etiquetas, los importes en CLP y los porcentajes redondeados a una décima.
+Por redondeo, la suma de las etiquetas puede diferir de 100 %. La plantilla usa
+`tojson` en un bloque de datos. [dashboard.js](../dataflow/static/js/dashboard.js)
+lee su contenido con `JSON.parse` y dibuja la serie y la dona con Chart.js.
+Solo las coordenadas requieren aproximar números grandes con `Number`.
+Las etiquetas monetarias conservan el texto exacto del servidor. Al cambiar el tema
+se destruyen los gráficos antes de volver a dibujarlos. Prueba también la tabla
+mensual desplegable, que funciona sin JavaScript.
+
+### Importar y exportar
+
+[upload.js](../dataflow/static/js/upload.js) permite soltar o seleccionar un archivo.
+El nombre se muestra con `textContent`. El servidor repite las validaciones, incluso
+si JavaScript está desactivado. La barra de la vista previa representa registros,
+no errores. Una sola fila puede explicar varias incidencias.
+
+En Ventas busca `Monitor` y elige diez filas por página. En una demo nueva verás
+147 coincidencias. Exportar solicita otra ruta con la búsqueda y el orden aplicados.
+[export.py](../dataflow/web/export.py) lee las 147 ventas en un cursor por lotes,
+sin aplicar la paginación de la tabla. El escritor CSV entrecomilla los campos y
+protege los textos que una hoja de cálculo podría interpretar como fórmulas.
+Revisa el [contrato de descarga](architecture.md#descarga-de-ventas) para entender
+por qué un texto exportado puede incluir un apóstrofo adicional.

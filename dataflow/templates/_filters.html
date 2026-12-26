@@ -1,0 +1,11 @@
+<label>Desde<input type="date" name="start" value="{{ selected.start or '' }}"></label>
+<label>Hasta<input type="date" name="end" value="{{ selected.end or '' }}"></label>
+<label class="category">Categoría<select name="category">
+<option value="">Todas las categorías</option>
+{% if selected.category and selected.category not in categories %}<option selected>{{ selected.category }}</option>{% endif %}
+{% for item in categories %}
+<option {% if selected.category == item %}selected{% endif %}>{{ item }}</option>
+{% endfor %}
+</select></label>
+<button>{{ icon('filter') }}Aplicar filtros</button>
+<a class="button secondary" href="{{ request.path }}">{{ icon('reset') }}Limpiar</a>

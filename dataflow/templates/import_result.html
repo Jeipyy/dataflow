@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block subtitle %}<p>{{ icon('file') }} {{ row.filename }} · Importación #{{ row.id }}</p>{% endblock %}
+{% block content %}
+<section class="card stack">
+  {{ alert('Completada' if row.status == 'ok' else 'Completada con incidencias', row.status != 'ok') }}
+  <h2>Resultado en PostgreSQL</h2>
+  <div class="actions">
+    <b>Insertadas: {{ row.inserted_rows }}</b><span>Existentes: {{ row.existing_rows }}</span><span>Conflictos en la base: {{ row.db_conflict_rows }}</span>
+  </div>
+  <p>Inválidas: {{ row.invalid_rows }} · Duplicados internos: {{ row.duplicate_rows }} · Conflictos internos: {{ row.conflict_rows }}</p>
+  <div class="actions"><a class="button" href="/dashboard">Ver dashboard</a><a class="button secondary" href="/imports">Ver historial</a><a class="button secondary" href="/upload">Importar otro archivo</a></div>
+</section>
+{% endblock %}

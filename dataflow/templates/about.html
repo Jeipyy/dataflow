@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block subtitle %}<p>Análisis de ventas en pesos chilenos desde archivos CSV.</p>{% endblock %}
+{% block action %}<a href="https://github.com/Jeipyy/dataflow" class="button secondary">Ver en GitHub {{ icon('arrow') }}</a>{% endblock %}
+{% block content %}
+<section class="card stack">
+  <h2>Del archivo a los indicadores</h2>
+  <p>DataFlow detecta errores de formato y separa ventas repetidas para evitar que una carga duplique los ingresos. Puedes revisar las filas antes de guardarlas y consultar tendencias por período, producto y categoría.</p>
+  <div class="flow">
+  {% for key, label in [('file','CSV'),('download','Extracción'),('check','Validación'),('filter','Transformación'),('database','PostgreSQL')] %}
+    <div>{{ icon(key) }}{{ label }}</div>{% if not loop.last %}{{ icon('arrow') }}{% endif %}
+  {% endfor %}
+  </div>
+  <p>El proceso ETL lee las filas, valida los campos, normaliza espacios, convierte fechas y números y calcula los importes. Solo tu confirmación guarda las ventas válidas en PostgreSQL.</p>
+</section>
+<div class="grid">
+  <section class="card stack">
+    <h2>Formato del archivo</h2>
+    <p>CSV en UTF-8 separado por comas. Hasta 5 MiB y 50.000 ventas. Incluye las seis columnas en cualquier orden.</p>
+    <pre>sale_id,date,product,category,quantity,unit_price
+S001,2026-01-05,Mouse Inalámbrico,Periféricos,3,15000</pre>
+    <p>Usa un ID de hasta 64 caracteres, fecha AAAA-MM-DD, producto y categoría. Cantidad y precio son enteros positivos sin separadores ni ceros iniciales. Máximos de 1.000.000 de unidades y $100.000.000 por unidad.</p>
+    <a href="/sample">{{ icon('download') }} Descargar CSV de ejemplo</a>
+  </section>
+  <section class="card stack">
+    <h2>Duplicados y conflictos</h2>
+    <p>Se conserva la primera venta válida de cada ID. Una repetición idéntica es un duplicado y una diferente es un conflicto. Se distinguen mayúsculas y ceros iniciales. Las ventas guardadas nunca se sobrescriben.</p>
+    <h2>Tecnologías</h2>
+    <div class="actions">{% for name in ['Python','Flask','Pandas','Psycopg','PostgreSQL','Jinja','Chart.js','Pytest'] %}<span class="badge neutral">{{ name }}</span>{% endfor %}</div>
+    <p>Las consultas necesitan PostgreSQL. Para revisar el esquema y las variables de conexión consulta la <a href="https://github.com/Jeipyy/dataflow/blob/feature/flask-web-backend/docs/database.md">guía de configuración</a>.</p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% from "_ui.html" import icon, empty, alert %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/mark.svg">
+  <title>{{ title }} · DataFlow</title>
+  <script src="/static/js/theme.js"></script>
+  <link rel="preload" href="/static/vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script defer src="/static/js/navigation.js"></script>
+  {% block assets %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#content">Saltar al contenido</a>
+{% macro brand() %}<a class="brand" href="/"><img src="/static/mark.svg" width="34" height="34" alt="">DataFlow</a>{% endmacro %}
+<header class="mobile">{{ brand() }}<button id="open" aria-expanded="false" aria-controls="side" aria-label="Abrir menú">{{ icon('menu') }}</button></header>
+<div class="shade"></div>
+<aside id="side" aria-label="Navegación">
+  <div class="row">{{ brand() }}<button id="close" aria-label="Cerrar menú">{{ icon('close') }}</button></div>
+  <nav aria-label="Principal">
+  <small>Espacio de trabajo</small>
+  {% for path, label, symbol in [('/dashboard','Dashboard','dashboard'),('/upload','Importar CSV','upload'),('/sales','Ventas','sales'),('/imports','Historial','history'),('/about','Acerca de','info')] %}
+    {% if loop.last %}<small>Proyecto</small>{% endif %}
+    <a href="{{ path }}" {% if request.path.startswith(path) %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ label }}</a>
+  {% endfor %}
+  </nav>
+  <div class="theme" role="group" aria-label="Tema">
+    <button data-mode="light">{{ icon('sun') }}Claro</button>
+    <button data-mode="dark">{{ icon('moon') }}Oscuro</button>
+  </div>
+</aside>
+<main id="content" tabindex="-1">
+  <div class="heading row">
+    <div><h1>{{ title }}</h1>{% block subtitle %}{% endblock %}</div>
+    {% block action %}{% endblock %}
+  </div>
+  {% for message in get_flashed_messages() %}{{ alert(message) }}{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

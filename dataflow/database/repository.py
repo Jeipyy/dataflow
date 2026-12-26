@@ -72,9 +72,9 @@ def save_import(conn: Connection, result: ImportResult) -> SaveResult:
     return SaveResult(import_id, inserted, existing, conflicts)
 
 
-def import_history(conn: Connection, limit: int = 20) -> list[dict]:
+def import_history(conn: Connection, limit: int = 20, offset: int = 0) -> list[dict]:
     """List the most recent import attempts that committed successfully."""
     with conn.cursor(row_factory=dict_row) as cursor:
-        cursor.execute("SELECT * FROM imports ORDER BY imported_at DESC, id DESC LIMIT %s",
-                       (limit,))
+        cursor.execute("SELECT * FROM imports ORDER BY imported_at DESC, id DESC LIMIT %s OFFSET %s",
+                       (limit, offset))
         return cursor.fetchall()
