@@ -1,0 +1,26 @@
+<section class="card stack about">
+  <h2>De un CSV a un informe de ventas</h2>
+  <p>DataFlow permite detectar problemas en un archivo de ventas antes de guardarlo y explorar qué productos, categorías y meses aportan más ingresos.</p>
+  <div class="flow">
+    {% for name, symbol in [('Extraer CSV','file'),('Validar filas','check'),('Transformar ventas','reset'),('Analizar ingresos','chart')] %}
+    {% if not loop.first %}{{ icon('arrow') }}{% endif %}
+    <div>{{ icon(symbol) }}{{ name }}</div>
+    {% endfor %}
+  </div>
+  <p>El proceso ETL comprueba columnas, fechas, cantidades y precios. Normaliza los textos, distingue duplicados de conflictos y calcula el importe de cada venta en pesos chilenos.</p>
+  <a href="#upload">Revisar un ejemplo paso a paso {{ icon('arrow') }}</a>
+</section>
+<div class="grid">
+  <section class="card stack">
+    <h2>Demo en el navegador</h2>
+    <p>Python preparó los tres ejemplos ficticios con el ETL original. JavaScript filtra las ventas y recalcula los indicadores. Chart.js dibuja los gráficos.</p>
+    <p>Las confirmaciones se simulan en memoria. Esta demo funciona sin conexión a PostgreSQL y solo permite usar los ejemplos incluidos.</p>
+    <a href="{{ repo }}" target="_blank" rel="noopener">Ver código en GitHub {{ icon('arrow') }}</a>
+  </section>
+  <section class="card stack">
+    <h2>Aplicación completa</h2>
+    <p>La versión local procesa tus archivos con Python y Pandas. Puedes usar la terminal o la interfaz Flask con plantillas Jinja.</p>
+    <p>PostgreSQL guarda las ventas y el historial en transacciones mediante Psycopg. Las consultas SQL alimentan los informes.</p>
+    <a href="{{ repo }}#instalación-manual" target="_blank" rel="noopener">Ejecutar la versión completa {{ icon('arrow') }}</a>
+  </section>
+</div>

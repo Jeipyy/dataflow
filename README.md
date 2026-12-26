@@ -4,7 +4,7 @@
 
 DataFlow convierte archivos CSV de ventas en un dashboard de ingresos en pesos chilenos. Antes de guardar, identifica filas inválidas, ventas repetidas y conflictos de identificadores. Puedes revisar cada lote y exportar las ventas que coinciden con tus filtros.
 
-[Recorrido de cuatro minutos](docs/demo.md) · [Docker](#inicio-rápido-con-docker) · [Demo sin Docker](#demostración-web-aislada) · [Pruebas](#pruebas-y-calidad) · [Arquitectura](docs/architecture.md)
+[Recorrido de cuatro minutos](docs/demo.md) · [Docker](#inicio-rápido-con-docker) · [Demo con PostgreSQL temporal](#demostración-web-aislada) · [Demo estática](docs/public_demo.md) · [Pruebas](#pruebas-y-calidad) · [Arquitectura](docs/architecture.md)
 
 ![Dashboard de la demo con 1.000 ventas, 2.350 unidades y $106.510.000 de ingresos](docs/screenshots/dashboard-light.png)
 
@@ -67,6 +67,19 @@ python -m pip install -r requirements-dev.txt
 ```
 
 Para ejecutar solo la aplicación puedes sustituir `requirements-dev.txt` por `requirements.txt`. Si PowerShell bloquea la activación, omite esa línea y usa `.\.venv\Scripts\python.exe` en lugar de `python` a partir de la instalación de dependencias.
+
+## Demostración estática interactiva
+
+Para explorar los ejemplos sin iniciar Flask ni PostgreSQL, usa el entorno Python de la instalación manual y ejecuta desde la raíz del repositorio
+
+```shell
+python -m scripts.build_public_demo
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Abre [la demo estática local](http://127.0.0.1:8000/dataflow/). Filtra el dashboard, exporta las ventas o prueba una importación. El ETL prepara tres archivos ficticios durante la construcción. Las confirmaciones quedan en memoria hasta recargar. Consulta la [guía de pruebas y publicación en Pages](docs/public_demo.md).
+
+La aplicación completa permite cargar archivos propios y guardar datos en PostgreSQL. Para probar ese flujo con una base desechable sigue la sección siguiente.
 
 ## Demostración web aislada
 
@@ -169,12 +182,13 @@ dataflow/
 ├── etl/                                  Extracción, validación, limpieza, duplicados y tabla
 └── database/                             Conexión, persistencia y consultas
 data/sample/                              CSV ficticios
-scripts/                                  Generador y demostración aislada
+demo/                                     Plantillas y módulos de la demo estática
+scripts/                                  Generadores y demostración aislada
 sql/                                      Esquema PostgreSQL
 tests/                                    Pruebas unitarias y de integración
 docs/                                     Guías de estudio y base de datos
 docker/                                   Inicialización y permisos de Compose
-.github/workflows/                        Integración continua
+.github/workflows/                        Integración continua y construcción de Pages
 ```
 
 El servidor calcula los importes en CLP a partir de cantidad y precio. El ticket promedio divide los ingresos por el número de ventas y se redondea a dos decimales. La [guía de aprendizaje](docs/learning_guide.md) sigue una venta desde la lectura del CSV hasta el gráfico mensual.

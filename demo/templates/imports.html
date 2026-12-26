@@ -1,0 +1,15 @@
+<section class="card stack" id="history">
+  <h2>Importaciones de esta sesión</h2>
+  <p>La primera carga corresponde al dataset de demostración. Las simulaciones confirmadas aparecen primero. Al recargar o restablecer, se descartan los cambios de esta pestaña.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Historial de importaciones">
+    <table class="history">
+      <thead>
+        <tr><th colspan="2">Origen</th><th colspan="5">Procesamiento del archivo</th><th colspan="3">Resultado en la sesión</th></tr>
+        <tr><th>Acción</th><th>Archivo</th><th>Recibidas</th><th>Válidas</th><th>Inválidas</th><th>Duplicados</th><th>Conflictos</th><th>Nuevas</th><th>Existentes</th><th>Conflictos</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p>Los conflictos del archivo son identificadores repetidos con datos distintos dentro del CSV. Los de sesión se detectan al comparar las ventas válidas con las que ya figuran en el dashboard.</p>
+  <a href="#upload">Probar otra importación {{ icon('arrow') }}</a>
+</section>
