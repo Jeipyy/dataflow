@@ -1,5 +1,44 @@
 export const $ = selector => document.querySelector(selector);
 
+// A single, permanently mounted live region. Pause dismissal while reading or focusing.
+const toast = $('#toast');
+const close = toast.querySelector('button');
+const message = toast.querySelector('[role=status]');
+let dismissal, previousFocus;
+
+function dismiss() {
+  clearTimeout(dismissal);
+  toast.classList.remove('visible');
+  if (document.activeElement === close) previousFocus?.focus({preventScroll:true});
+  close.hidden = true;
+  message.textContent = '';
+}
+
+function schedule() {
+  clearTimeout(dismissal);
+  if (!close.hidden && !toast.matches(':focus-within') &&
+      !(matchMedia('(hover: hover)').matches && toast.matches(':hover'))) {
+    dismissal = setTimeout(dismiss, 5000);
+  }
+}
+
+close.onclick = dismiss;
+toast.onpointerenter = () => clearTimeout(dismissal);
+toast.onpointerleave = schedule;
+toast.onfocusin = event => {
+  previousFocus = event.relatedTarget;
+  clearTimeout(dismissal);
+};
+toast.onfocusout = () => queueMicrotask(schedule);
+
+export function notify(text, tone = 'info') {
+  toast.dataset.tone = tone;
+  if (message.textContent !== text) message.textContent = text;
+  close.hidden = false;
+  toast.classList.add('visible');
+  schedule();
+}
+
 export function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;

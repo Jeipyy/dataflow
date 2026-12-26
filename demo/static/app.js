@@ -2,7 +2,7 @@ import {dashboard} from './dashboard.js';
 import {explorer} from './sales.js';
 import {imports} from './imports.js';
 import {createSession} from './session.js';
-import {$, element, row} from './ui.js';
+import {$, element, notify, row} from './ui.js';
 import {number} from './analytics.js';
 
 function renderHistory(history) {
@@ -58,6 +58,7 @@ function start(examples) {
     $('#overview').reset();
     $('#search').reset();
     location.hash = 'dashboard';
+    notify('Se restablecieron las ventas originales.');
   };
   navigate();
   $('#loading').hidden = true;

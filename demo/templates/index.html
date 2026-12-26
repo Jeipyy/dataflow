@@ -81,6 +81,11 @@
     {% include path ~ '.html' %}
   </div>
   {% endfor %}
+  <div id="toast">
+    {{ icon('check') }}{{ icon('info') }}
+    <span role="status" aria-live="polite" aria-atomic="true"></span>
+    <button type="button" class="secondary" aria-label="Cerrar notificación" hidden>{{ icon('close') }}</button>
+  </div>
 </main>
 </body>
 </html>
