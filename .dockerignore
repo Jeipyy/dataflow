@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!requirements-web.txt
+!dataflow/*.py
+!dataflow/**/*.py
+!dataflow/templates/**
+!dataflow/static/**
+!data/sample/sales_sample.csv
+!data/sample/sales_invalid.csv
+!data/sample/sales_demo.csv
+**/__pycache__/
+**/.env*
+**/*.pem
+**/*.key
+**/*.log
