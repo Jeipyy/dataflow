@@ -1,0 +1,65 @@
+{% from "_ui.html" import icon %}
+{% set repo = 'https://github.com/Jeipyy/dataflow' %}
+{% set pages = [('dashboard','Dashboard','dashboard')] %}
+{% macro brand() %}<a class="brand" href="#dashboard"><img src="static/mark.svg" alt="" width="34" height="34">DataFlow</a>{% endmacro %}
+{% macro filters() %}
+  <label>Desde<input type="date" name="start" max="9999-12-31"></label>
+  <label>Hasta<input type="date" name="end" max="9999-12-31"></label>
+  <label class="category">Categoría<select name="category"><option value="">Todas las categorías</option></select></label>
+  <button type="reset" class="secondary">{{ icon('reset') }}Limpiar</button>
+{% endmacro %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Demo interactiva · DataFlow</title>
+  <link rel="icon" href="static/mark.svg">
+  <script src="static/js/theme.js"></script>
+  <link rel="preload" href="static/vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/css/styles.css">
+  <link rel="stylesheet" href="static/css/dashboard.css">
+  <link rel="stylesheet" href="static/demo.css">
+  <script defer src="static/js/navigation.js"></script>
+  <script defer src="static/vendor/chart.js"></script>
+  <script defer src="static/js/charts.js"></script>
+  <script type="module" src="static/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Saltar al contenido</a>
+<header class="mobile">{{ brand() }}<button id="open" aria-expanded="false" aria-controls="side" aria-label="Abrir menú">{{ icon('menu') }}</button></header>
+<div class="shade"></div>
+<aside id="side" aria-label="Navegación">
+  <div class="row">{{ brand() }}<button id="close" aria-label="Cerrar menú">{{ icon('close') }}</button></div>
+  <nav aria-label="Principal">
+    <small>Espacio de trabajo</small>
+    {% for path, label, symbol in pages %}
+    {% if path == 'about' %}<small>Proyecto</small>{% endif %}
+    <a href="#{{ path }}">{{ icon(symbol) }}{{ label }}</a>
+    {% endfor %}
+    <a href="{{ repo }}" target="_blank" rel="noopener">{{ icon('arrow') }}Código en GitHub</a>
+  </nav>
+  <div class="theme" role="group" aria-label="Tema">
+    <button data-mode="light">{{ icon('sun') }}Claro</button>
+    <button data-mode="dark">{{ icon('moon') }}Oscuro</button>
+  </div>
+</aside>
+<main id="content" tabindex="-1">
+  <noscript>Activa JavaScript para explorar las ventas ficticias.</noscript>
+  <p id="loading" role="status">Cargando ventas…</p>
+  {% for path, label, symbol in pages %}
+  <div class="stack" data-page="{{ path }}" hidden>
+    <div class="heading row">
+      <div>
+        <div class="actions"><h1>{{ label }}</h1><span class="badge neutral">Demo interactiva</span></div>
+        <p>Explora DataFlow con datos ficticios. Los cambios de esta demostración no afectan a otros visitantes.</p>
+      </div>
+    </div>
+    {% include path ~ '.html' %}
+  </div>
+  {% endfor %}
+</main>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<details class="filter-panel" open>
+  <summary>{{ icon('filter') }} <span>Filtros</span></summary>
+  <form class="controls filters" id="overview">
+    <label id="period">Período
+      <select name="period">
+        <option value="all">Todo el período</option>
+        <option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option>
+        <option value="year">Año</option><option value="custom">Personalizado</option>
+      </select>
+    </label>
+    {{ filters() }}
+    <small hidden></small>
+  </form>
+</details>
+<p id="range-error" class="notice warning" role="alert" hidden></p>
+<div class="card empty" id="no-sales" hidden>
+  {{ icon('chart') }}<h2>No hay ventas para estos filtros</h2>
+  <p>Amplía el intervalo de fechas o cambia la categoría.</p>
+  <button form="overview" type="reset">Limpiar filtros</button>
+</div>
+<div class="stack" id="results">
+  <div class="metrics" aria-live="polite" aria-atomic="true">
+    {% for name, symbol in [('Ingresos totales','money'),('Ventas registradas','sales'),('Unidades vendidas','box'),('Ticket promedio','ticket')] %}
+    <div class="card metric">
+      <div><span>{{ icon(symbol) }}</span>{{ name }}</div>
+      <strong></strong>
+      <svg viewBox="0 0 90 32" aria-hidden="true" class="spark" preserveAspectRatio="none">
+        <polyline fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="visuals">
+    <section class="card trend">
+      <div class="row"><h2>Ingresos mensuales</h2><small></small></div>
+      <div class="plot"><canvas id="trend" role="img" aria-label="Evolución de ingresos. Valores en la tabla mensual."></canvas></div>
+      <details><summary>Ver datos mensuales</summary>
+        <div class="scroll" role="region" aria-label="Datos mensuales" tabindex="0">
+          <table><thead><tr><th>Mes</th><th>Ingresos</th><th>Ventas</th><th>Unidades</th><th>Ticket medio</th></tr></thead><tbody></tbody></table>
+        </div>
+      </details>
+    </section>
+    <section class="card distribution">
+      <div class="row"><h2>Ingresos por categoría</h2><small></small></div>
+      <div class="ring">
+        <canvas id="ring" role="img" aria-label="Distribución de las categorías de la lista"></canvas>
+        <div><small>Total</small><b></b></div>
+      </div>
+      <ul class="legend"></ul>
+    </section>
+  </div>
+  <div class="grid rankings">
+    <section class="card">
+      <div class="row"><h2>Productos más vendidos</h2><small>Unidades</small></div>
+      <div id="volume"></div>
+    </section>
+    <section class="card">
+      <div class="row"><h2>Productos por ingresos</h2><small></small></div>
+      <ol></ol>
+    </section>
+  </div>
+  <details class="card" id="ranking">
+    <summary>Ver ambos rankings completos (hasta 10 productos)</summary>
+    <div class="grid">
+      <div><h2>Unidades</h2><div></div></div>
+      <div><h2>Ingresos</h2><div></div></div>
+    </div>
+  </details>
+</div>

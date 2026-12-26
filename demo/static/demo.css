@@ -1,0 +1,11 @@
+[hidden] {display:none !important}
+.heading p {font-size:var(--sm)}
+.filter-panel summary span {display:inline}
+.empty button {margin:auto}
+.ring b {overflow-wrap:anywhere}
+#volume {margin-top:12px}
+#ranking .row {font-size:var(--sm); margin-top:10px}
+@media(max-width:760px) {
+  .heading p {display:block; font-size:var(--xs)}
+  .filters button {flex-basis:100%}
+}
