@@ -1,19 +1,41 @@
 {% extends "base.html" %}
-{% block action %}<a href="/sample">Descargar CSV de ejemplo ↓</a>{% endblock %}
+{% block assets %}
+<link rel="stylesheet" href="/static/css/upload.css">
+<script defer src="/static/js/upload.js"></script>
+{% endblock %}
+{% block subtitle %}<p>Carga tus ventas y comprueba los datos antes de guardarlos.</p>{% endblock %}
+{% block action %}<a class="button secondary" href="/sample">{{ icon('download') }}Descargar CSV de ejemplo</a>{% endblock %}
 {% block content %}
-<div class="grid">
-<form class="card" method="post" enctype="multipart/form-data">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <h2>1. Selecciona un archivo</h2>
-  {% if error %}<p class="warning" role="alert">{{ error }}</p>{% endif %}
-  <label>Archivo CSV<input name="file" type="file" accept=".csv" required></label>
-  <p>Hasta 5 MiB y 50.000 registros. La vista previa no guarda ventas en la base de datos.</p>
-  <button>Procesar archivo</button>
-</form>
-<section class="card"><h2>2. Revisa y confirma</h2>
-<p>Usa UTF-8 y comas. El encabezado debe incluir estas columnas una vez cada una.</p>
-<code>sale_id, date, product, category, quantity, unit_price</code>
-<p>Podrás revisar los errores antes de guardar las ventas válidas. Cada nueva vista previa reemplaza a la anterior.</p>
-<a href="/about">Consultar reglas de validación</a></section>
+{% if error %}{{ alert(error,true) }}{% endif %}
+<div class="upload-layout">
+  <form class="card stack" method="post" enctype="multipart/form-data" id="upload">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Archivo de ventas</h2>
+    <label class="drop">
+      {{ icon('upload') }}
+      <strong>Arrastra tu archivo CSV aquí</strong>
+      <span>Un archivo .csv de hasta 5 MiB</span>
+      <span class="button secondary">Seleccionar archivo</span>
+      <input name="file" type="file" accept=".csv" required aria-label="Seleccionar archivo CSV">
+    </label>
+    <div id="selection" role="status" hidden>
+      {{ icon('file') }}<span></span><button type="button" class="secondary">Quitar</button>
+    </div>
+    <p class="warning" role="alert" id="problem" hidden></p>
+    <div class="row"><small>La vista previa no guarda ventas.</small>
+      <button type="submit">Procesar archivo {{ icon('arrow') }}</button>
+    </div>
+  </form>
+  <section class="card stack">
+    <h2>Formato requerido</h2>
+    <p>Usa UTF-8 y comas. Hasta 50.000 registros con estas seis columnas en cualquier orden.</p>
+    <dl>
+    {% for field, hint in [('sale_id','Identificador único'),('date','AAAA-MM-DD'),('product','Producto'),('category','Categoría'),('quantity','Unidades'),('unit_price','Precio en CLP')] %}
+    <div class="row"><dt><code>{{ field }}</code></dt><dd>{{ hint }}</dd></div>
+    {% endfor %}
+    </dl>
+    <a href="/about">Ver reglas de validación {{ icon('arrow') }}</a>
+  </section>
 </div>
+<p>{{ icon('info') }} Cada nueva vista previa válida sustituye la anterior. Podrás revisar las incidencias antes de confirmar.</p>
 {% endblock %}

@@ -1,0 +1,40 @@
+[hidden] {display:none}
+.upload-layout {display:grid; gap:var(--gap); grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr)}
+#upload {grid-template-rows:auto 1fr}
+.drop {
+  position:relative; min-height:284px; border:2px dashed color-mix(in srgb,var(--accent) 55%,var(--line));
+  border-radius:var(--radius); background:color-mix(in srgb,var(--tint) 44%,var(--surface));
+  place-content:center; justify-items:center; text-align:center; padding:20px;
+  font-size:var(--sm); color:var(--muted); font-weight:450;
+}
+.drop strong {font-size:var(--title); color:var(--ink)}
+.drop>.icon {background:var(--tint); color:var(--accent); padding:14px; border-radius:16px; width:58px; height:58px; margin-bottom:12px}
+.drop .button {margin-top:14px}
+.drop:hover,.drop.over {background:var(--tint)}
+.drop.selected {border-color:var(--good)}
+.drop:focus-within {outline:3px solid var(--focus); outline-offset:3px}
+[data-theme] .drop input {position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer}
+:root:not([data-theme]) .drop .button {display:none}
+#selection:not([hidden]) {display:flex; align-items:center; gap:8px; font-weight:550; color:var(--teal)}
+#selection button {margin-left:auto}
+button:disabled {cursor:wait}
+button:disabled::before {content:''; width:14px; height:14px; border-radius:50%; border:2px solid white; border-right-color:transparent}
+@media(prefers-reduced-motion:no-preference) {
+  button:disabled::before {animation:spin .8s linear infinite}
+}
+@keyframes spin {to {transform:rotate(360deg)}}
+dl,dd {margin:0; color:var(--muted)}
+dl div {padding:9px 0; border-bottom:1px solid var(--line)}
+code {font-size:var(--sm); color:var(--accent); background:var(--tint); padding:3px 6px; border-radius:5px}
+.segment {height:12px; width:100%; border-radius:5px; display:block}
+.valid {fill:var(--aqua); --dot:var(--aqua)}
+.invalid {fill:var(--bad); --dot:var(--bad)}
+.duplicate {fill:var(--amber); --dot:var(--amber)}
+.conflict {fill:var(--chart); --dot:var(--chart)}
+.breakdown {gap:12px 24px; font-size:var(--sm); font-weight:560}
+.breakdown span::before {content:''; display:inline-block; width:10px; height:10px; margin-right:7px; border-radius:3px; background:var(--dot)}
+.estimate {background:var(--bg); padding:12px 16px; border-radius:8px}
+@media(max-width:760px) {
+  .upload-layout {grid-template-columns:minmax(0,1fr)}
+  .drop {min-height:240px}
+}

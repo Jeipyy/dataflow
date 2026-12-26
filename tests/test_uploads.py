@@ -64,3 +64,10 @@ def test_mixed_preview(client, preview, sample):
     response, _ = preview(client, sample.with_name("sales_invalid.csv").read_bytes())
     assert "Inválidas: 6" in response.text and "Incidencias (11)" in response.text
     assert "$113.000" in response.text and "La fecha no existe" in response.text
+
+
+def test_multiple_files_rejected(client, token, sample):
+    files = [(io.BytesIO(sample.read_bytes()), sample.name) for _ in range(2)]
+    response = client.post("/upload", data={"csrf_token": token(client), "file": files})
+    assert response.status_code == 400
+    assert "un solo archivo" in response.text

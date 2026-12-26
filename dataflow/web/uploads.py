@@ -96,6 +96,8 @@ def _form(message=None):
 def upload():
     if request.method == "GET":
         return _form()
+    if len(request.files.getlist("file")) > 1:
+        return _form("Selecciona un solo archivo CSV.")
     file = request.files.get("file")
     if not file or not file.filename:
         return _form("Selecciona un archivo CSV.")
