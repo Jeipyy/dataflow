@@ -11,11 +11,17 @@
   --chart:#574bf1; --aqua:#0eaa99; --amber:#f5a524; --blue:#4594f6; --pink:#ed6995;
   --font:Inter,system-ui,sans-serif; --xs:12px; --sm:13px; --body:14px; --title:17px;
   --gap:16px; --pad:20px; --side:228px; --header:64px; --radius:13px; --control:8px;
-  --shadow:0 2px 4px #18244204,0 1px 2px #18244204; --speed:150ms ease;
+  --shadow:0 2px 4px #18244204,0 1px 2px #18244204;
+  --lift:0 6px 16px -6px #18244224,0 2px 5px #18244206;
+  --motion-press:110ms; --motion-fast:160ms; --motion-normal:230ms;
+  --motion-slow:340ms; --motion-chart:620ms; --motion-count:760ms;
+  --ease-out:cubic-bezier(.22,1,.36,1); --ease-in-out:cubic-bezier(.4,0,.2,1);
+  --feedback:var(--motion-fast) var(--ease-in-out);
   color-scheme:light;
 }
 :root[data-theme=dark] {
   color-scheme:dark;
+  --lift:0 7px 18px -6px #0005,0 2px 6px #0002;
   --bg:#0b1120; --surface:#151f32; --ink:#f1f5ff; --muted:#adbcd2; --line:#2b3950;
   --accent:#afaaff; --hover:#c6c4ff; --tint:#292951; --teal:#4edaca;
   --good:#63e3a2; --warn:#ffc67a; --bad:#ff91a2; --focus:#75c5ff;
@@ -33,7 +39,10 @@ p,small {color:var(--muted)}
 small {font-size:var(--xs)}
 a {color:var(--accent); font-weight:560; text-decoration:none}
 a:hover {color:var(--hover); text-decoration:underline}
-a,button,.button {transition:background var(--speed),color var(--speed)}
+a,button,.button,input,select,.drop {
+  transition:background-color var(--feedback),color var(--feedback),border-color var(--feedback),
+    box-shadow var(--feedback),opacity var(--feedback),transform var(--motion-press) var(--ease-out);
+}
 .icon {width:18px; height:18px; flex:none; vertical-align:middle}
 button,.button,.brand,aside a,.actions,.row,.heading,.notice {
   display:flex; align-items:center; gap:8px;
@@ -45,9 +54,22 @@ button,.button {
   border:1px solid transparent; border-radius:var(--control); color:white; background:#5046e5;
   cursor:pointer;
 }
-button:hover,.button:hover {color:white; background:#4137c6; text-decoration:none}
+@media(hover:hover) and (pointer:fine) {
+  button:where(:enabled):hover,.button:hover {color:white; background:#4137c6; text-decoration:none}
+  :where(button:enabled,.button):not(:where(.theme button)):hover {
+    transform:translateY(-1px);
+    box-shadow:0 3px 8px -3px #18244235;
+  }
+}
+button:disabled {opacity:.55; cursor:default}
+button:enabled:active,.button:active {transform:scale(.98)}
+@media(prefers-reduced-motion:reduce) {
+  button:enabled:is(:hover,:active),.button:is(:hover,:active) {transform:none}
+}
 .secondary,#open,#close,.theme button {background:var(--surface); border-color:var(--line); color:var(--ink)}
-.secondary:hover,#open:hover,#close:hover {color:var(--accent); background:var(--tint)}
+@media(hover:hover) and (pointer:fine) {
+  button.secondary:enabled:hover,a.secondary:hover,#open:hover,#close:hover {color:var(--accent); background:var(--tint)}
+}
 :focus-visible {outline:3px solid var(--focus); outline-offset:2px}
 .skip {position:fixed; left:12px; top:-100px; z-index:5; padding:12px; background:var(--surface)}
 .skip:focus {top:12px}
@@ -78,7 +100,12 @@ main {max-width:1520px; margin:auto; padding:28px clamp(20px,2.4vw,40px) 60px; d
 .controls {display:flex; flex-wrap:wrap; gap:12px; align-items:end}
 label {display:grid; gap:6px; font-size:var(--xs); font-weight:580; flex:1; min-width:135px}
 input,select {color:var(--ink); background:var(--surface); font:450 var(--sm) var(--font); border:1px solid color-mix(in srgb,var(--line),var(--muted) 20%); border-radius:var(--control); min-height:40px; padding:8px 10px; min-width:0; width:100%}
-input:hover,select:hover {border-color:var(--muted)}
+@media(hover:hover) and (pointer:fine) {
+  input:hover,select:hover {border-color:var(--muted)}
+}
+input:focus,select:focus {
+  border-color:var(--focus); box-shadow:0 0 0 4px color-mix(in srgb,var(--focus) 12%,transparent);
+}
 .scroll,pre {overflow:auto; min-width:0}
 table {width:100%; border-collapse:collapse; text-align:left; font-size:var(--sm)}
 th,td {padding:13px 14px; white-space:nowrap; border-bottom:1px solid var(--line)}
@@ -117,7 +144,9 @@ tbody tr:hover {background:color-mix(in srgb,var(--tint),transparent 50%)}
   button,.button {min-height:44px}
 }
 @media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {transition-duration:0s; animation:none}
+  *,*::before,*::after {
+    transition-duration:0s !important; transition-delay:0s !important; animation:none !important;
+  }
 }
 
 /* Sales, history and processing flow */

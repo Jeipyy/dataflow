@@ -4,7 +4,6 @@
 .empty button {margin:auto}
 .ring b {overflow-wrap:anywhere}
 #volume {margin-top:12px}
-button:disabled {opacity:.55; cursor:default}
 .explorer button {grid-column:span 2}
 .pager {margin-top:12px}
 .sales td:last-child {font-weight:620}

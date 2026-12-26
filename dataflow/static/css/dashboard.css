@@ -9,6 +9,19 @@
 .metric:nth-child(2) {--color:var(--teal)}
 .metric:nth-child(3) {--color:var(--blue)}
 .metric:nth-child(4) {--color:var(--amber)}
+@media(hover:hover) and (pointer:fine) {
+  .metric {
+    transition:transform var(--motion-normal) var(--ease-out),box-shadow var(--feedback),border-color var(--feedback);
+  }
+  .metric div span {transition:background-color var(--feedback)}
+  .metric:hover {
+    box-shadow:var(--lift); border-color:color-mix(in srgb,var(--color) 32%,var(--line));
+  }
+  .metric:hover div span {background:color-mix(in srgb,currentColor 19%,var(--surface))}
+  @media(prefers-reduced-motion:no-preference) {
+    .metric:hover {transform:translateY(-2px)}
+  }
+}
 .metric div {display:flex; align-items:center; gap:10px; font-size:var(--sm); font-weight:550; color:var(--muted)}
 .metric span {padding:6px; border-radius:9px; color:var(--color); background:color-mix(in srgb,currentColor 12%,var(--surface)); display:flex}
 .metric strong {font-weight:690; font-size:clamp(19px,12cqw,30px); display:inline-block; margin-top:10px; letter-spacing:-.045em; line-height:1.25; max-width:100%}
