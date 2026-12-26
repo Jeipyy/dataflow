@@ -23,8 +23,8 @@ original = rows[0]
 result = process_sales_csv(path)
 sale = result.records[0]
 print(original["quantity"], type(original["quantity"]))  # 3, str
-print(sale["quantity"], type(sale["quantity"]))          # 3, int
-print(sale["amount"])                                    # 45000
+print(sale["quantity"], type(sale["quantity"]))  # 3, int
+print(sale["amount"])  # 45000
 ```
 
 `rows` es una lista ordenada. `rows[0]` es su primer diccionario, que asocia nombres de columnas con valores. La expresión `"3" * 2` repite texto y da `"33"`. En cambio, `3 * 2` da el entero `6`. Separar la lectura y la conversión evita confundir ambas operaciones.

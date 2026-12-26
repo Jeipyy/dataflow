@@ -1,10 +1,29 @@
 # <img src="dataflow/static/mark.svg" alt="" width="32"> DataFlow
 
+[![CI](https://github.com/Jeipyy/dataflow/actions/workflows/ci.yml/badge.svg)](https://github.com/Jeipyy/dataflow/actions/workflows/ci.yml)
+
 DataFlow convierte archivos CSV de ventas en un dashboard de ingresos en pesos chilenos. Permite revisar errores antes de guardar, separar duplicados y explorar los resultados en PostgreSQL.
 
 ![Dashboard de la demo con 1.000 ventas, 2.350 unidades y $106.510.000 de ingresos](docs/screenshots/dashboard-light.png)
 
-[Demostración local](#demostración-web-aislada) · [Arquitectura](docs/architecture.md) · [PostgreSQL](docs/database.md) · [Guía de aprendizaje](docs/learning_guide.md)
+[Docker](#inicio-rápido-con-docker) · [Demo sin Docker](#demostración-web-aislada) · [Arquitectura](docs/architecture.md) · [PostgreSQL](docs/database.md) · [Guía de aprendizaje](docs/learning_guide.md)
+
+## Inicio rápido con Docker
+
+Desde la raíz de un clon nuevo, con Docker Compose v2 y Python disponibles, genera las claves privadas una sola vez. El generador conserva cualquier `.env` existente. En ese caso revisa la [configuración](docs/docker.md) antes de continuar.
+
+```powershell
+python -m scripts.docker_env
+docker compose up --build
+```
+
+Abre [DataFlow en localhost](http://127.0.0.1:8000/dashboard). La primera ejecución crea una base vacía. Para ver 1.000 ventas ficticias, ejecuta en otra terminal desde el mismo directorio y actualiza la página.
+
+```powershell
+docker compose exec web python -m dataflow data/sample/sales_demo.csv --save
+```
+
+La carga de referencia suma $106.510.000 CLP. Detén los servicios con `docker compose down`. Las ventas permanecen en el volumen. [Guía de Docker, alternativa sin Python y diagnóstico](docs/docker.md).
 
 ## Funcionalidades
 
@@ -27,9 +46,9 @@ Las capturas proceden de la demo con datos ficticios. El historial muestra tambi
 
 Python, Flask, Jinja, Flask-WTF, Pandas, Psycopg 3, PostgreSQL y Pytest. La interfaz usa CSS, JavaScript y SVG propios. Los gráficos utilizan [Chart.js 4.5.1, licencia MIT](dataflow/static/vendor/chart-LICENSE.md) y la tipografía es [Inter variable, licencia SIL OFL 1.1](dataflow/static/vendor/inter-LICENSE.txt), distribuida por `@fontsource-variable/inter` 5.2.8. Ambos recursos se sirven localmente, sin CDN ni compilación de frontend.
 
-## Instalación
+## Instalación manual
 
-Usa Python 3.10 o posterior con `venv` y `pip` (probado con 3.13), desde la raíz del repositorio. Omite la creación de `.venv` si ya existe.
+Se recomienda Python 3.13 con `venv` y `pip`. CI comprueba también Python 3.11. Ejecuta desde la raíz del repositorio y omite la creación de `.venv` si ya existe.
 
 **Windows PowerShell**
 
@@ -136,12 +155,25 @@ S001,2026-01-05,Mouse Inalámbrico,Periféricos,3,15000
 
 Monolito modular. La CLI y la web comparten el mismo ETL y solicitan la persistencia por separado.
 
+```mermaid
+flowchart LR
+    U[Usuario] -->|CSV| W[Aplicación Flask]
+    W -->|Vista previa| E[Pipeline ETL]
+    E -->|Ventas e incidencias| W
+    W -->|Confirmación| P[(PostgreSQL)]
+    P -->|Consultas filtradas| W
+    W --> D[Dashboard]
+    W --> X[Exportación CSV]
+    C[CLI] --> E
+    C -->|Opción --save| P
+```
+
 ```text
 dataflow/
 ├── __main__.py                           Terminal
 ├── __init__.py, config.py                Fábrica y configuración web
 ├── web/                                  Rutas y ciclo de solicitudes
-├── templates/, static/                   Jinja y estilos
+├── templates/, static/                   Jinja, CSS, JavaScript y recursos locales
 ├── csv_reader.py, sales_parser.py         Lectura educativa y conversión
 ├── metrics.py                            Indicadores en Python
 ├── etl/                                  Extracción, validación, limpieza, duplicados y tabla
@@ -151,6 +183,8 @@ scripts/                                  Generador y demostración aislada
 sql/                                      Esquema PostgreSQL
 tests/                                    Pruebas unitarias y de integración
 docs/                                     Guías de estudio y base de datos
+docker/                                   Inicialización y permisos de Compose
+.github/workflows/                        Integración continua
 ```
 
 `read_sales_csv` y `parse_sales` permiten estudiar texto y conversión por separado. El ETL usa `csv.reader` para comprobar las cabeceras antes de crear diccionarios. Reutiliza `parse_sale`, conserva los originales y calcula `amount` con Pandas. Los textos como `NA` y las fechas de Python se mantienen como objetos.
@@ -159,7 +193,7 @@ El resumen incluye ventas, unidades, productos y categorías distintos, ingresos
 
 **Límites.** Procesamiento en memoria hasta 5 MiB y 50.000 registros, sujeto también al límite de campo de `csv`. Los máximos de cantidad, precio y filas acotan la suma a 5 × 10¹⁸ CLP, dentro de `int64`. El resumen de una carga corresponde al archivo y puede diferir del acumulado histórico.
 
-## PostgreSQL opcional y pruebas
+## PostgreSQL, pruebas y calidad
 
 Consulta la [configuración y el modelo](docs/database.md) antes de usar `--save`. Se requiere una base exclusiva de DataFlow con [el esquema](sql/schema.sql) aplicado y las cinco variables de [.env.example](.env.example) definidas en el proceso. El programa no carga archivos de secretos.
 
@@ -172,9 +206,17 @@ Sin `DATAFLOW_TEST_PG_BIN` se omiten las pruebas de integración. Para habilitar
 
 ```powershell
 $env:DATAFLOW_TEST_PG_BIN = "C:\Program Files\PostgreSQL\18\bin"
-python -m pytest
+python -m pytest -ra --cov --cov-report=term-missing
+python -m ruff check
+python -m ruff format --check
 ```
 
 En Linux o macOS usa `export DATAFLOW_TEST_PG_BIN="$(pg_config --bindir)"` si tienes instalado el servidor. Ejecuta las pruebas como usuario normal.
 
-[Guía de aprendizaje con la venta S001](docs/learning_guide.md)
+El [workflow de CI](.github/workflows/ci.yml) comprueba dependencias, formato, pruebas y cobertura. Rechaza pruebas omitidas y verifica en otro trabajo el arranque de Compose, la persistencia y la reimportación.
+
+## Limitaciones
+
+Uso local en un equipo de confianza. No hay autenticación ni aislamiento de los datos guardados entre usuarios. Las cookies funcionan sobre HTTP local. No expongas el puerto a internet. El ETL procesa cada archivo en memoria. El historial conserva contadores, no el detalle de cada error. Los cambios de esquema sobre bases persistentes requieren planificación manual.
+
+[Guía de aprendizaje con la venta S001](docs/learning_guide.md) · [Cambios del proyecto](CHANGELOG.md)
