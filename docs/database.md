@@ -59,3 +59,19 @@ with connect() as conn:
 Las consultas SQL resumen todas las ventas almacenadas. Los rankings de productos devuelven diez filas por defecto. Las filas se insertan individualmente dentro de una transacción, por lo que la latencia puede crecer en servidores distantes.
 
 Para probar sin preparar una base propia, indica `DATAFLOW_TEST_PG_BIN` como en el README y ejecuta `python -m pytest tests/integration`. Se requieren `initdb`, `pg_ctl` y el servidor PostgreSQL, permisos sobre el directorio temporal y un puerto local libre. El servidor temporal usa bucle local, clave aleatoria y un esquema distinto para cada prueba. Se detiene al cerrar la sesión de pruebas y se elimina su directorio temporal. Las pruebas no usan la configuración de una base de desarrollo.
+
+
+## Uso desde Flask
+
+Usa la misma base dedicada y las cinco variables descritas arriba. No se requieren cambios de esquema para la web. Para una base nueva debe existir previamente una base vacía propiedad de la cuenta de desarrollo. El comando de inicialización de la primera sección crea ambas tablas en una sola transacción. No lo repitas sobre una instalación existente.
+
+Si deseas poblar **esa base de desarrollo** con datos ficticios de forma persistente, ejecuta expresamente después de definir la contraseña:
+
+```powershell
+python -X utf8 -m dataflow data/sample/sales_demo.csv --save
+python -X utf8 -m flask --app dataflow run --host 127.0.0.1 --port 5000
+```
+
+Para una base vacía, la referencia es 1.000 ventas, 2.350 unidades, $106.510.000 de ingresos y $106.510 de ticket medio. La opción temporal del README evita tener que preparar esta base.
+
+Flask abre una conexión bajo demanda y la guarda en `g` durante la solicitud. Cada lectura del dashboard utiliza una instantánea coherente. El guardado reutiliza `save_import`. La conexión se cierra al terminar la solicitud, también si aparece un error. El historial conserva el nombre del archivo y los contadores, sin detalles individuales históricos. Los lotes sin registros válidos no se confirman desde la interfaz web.

@@ -1,0 +1,43 @@
+# Arquitectura web de DataFlow
+
+La aplicación es un monolito modular. La terminal y Flask comparten la misma función de procesamiento y el mismo repositorio. Las rutas viven en cuatro Blueprints.
+
+| Módulo | Responsabilidad |
+|---|---|
+| `dataflow/__init__.py` y `config.py` | Construir la aplicación con `create_app()`, registrar CSRF, filtros de presentación, rutas y configuración de pruebas. |
+| `web/__init__.py` | Páginas informativas, descarga, salud del proceso, formato CLP y conexión bajo demanda. |
+| `web/dashboard.py` | Resumen, rankings, agrupaciones mensuales y últimas cargas. |
+| `web/filters.py` y `web/browse.py` | Interpretar filtros, validar páginas y ordenar resultados de ventas e historial. |
+| `web/uploads.py` | Recepción, vista previa, cancelación, confirmación y comprobante. |
+| `web/errors.py` | Mensajes públicos en español y registro del tipo de fallo y ruta lógica. |
+| `database/queries.py` y `repository.py` | Filtros y agregaciones SQL, paginación, transacción y prevención de duplicados. |
+
+## Contrato HTTP
+
+| Método y ruta | Comportamiento |
+|---|---|
+| GET / | Redirige al dashboard. |
+| GET /dashboard | Admite `start`, `end` y `category`. El historial reciente siempre es global. |
+| GET /sales | Mismos filtros más búsqueda literal `q` en ID y producto, `page`, `size` (10, 20 o 50) y `sort` (date_asc, date_desc, amount_asc o amount_desc). |
+| GET /imports | Historial paginado, con conflictos internos y contra la base por separado. |
+| GET /upload | Formulario con token CSRF. |
+| POST /upload | Archivo multipart en `file`. Ejecuta el ETL, muestra diez ventas y hasta cien incidencias. |
+| POST /upload/cancel | Consume la vista previa y elimina su archivo. |
+| POST /upload/confirm | Consume la vista previa, verifica la huella, repite el ETL y guarda las ventas aceptadas en una transacción. |
+| GET /upload/result | Comprobante de la última confirmación de esta sesión tras la redirección 303. |
+| GET /about y /sample | Guía de formato y descarga del CSV de referencia. |
+| GET /health | Estado del proceso Flask. No abre una conexión ni comprueba PostgreSQL. |
+
+Los filtros de fecha son inclusivos. Las consultas de cada pantalla se ejecutan bajo una instantánea de lectura repetible. Los filtros usan parámetros SQL y el orden se elige de una lista cerrada. El dashboard entrega series de meses y categorías a Jinja, listas para una futura presentación gráfica. Los ingresos y promedios se calculan en PostgreSQL con tipos numéricos.
+
+## Ciclo de una carga
+
+La sesión firmada contiene un identificador aleatorio, nombre de presentación, huella del contenido y datos de control. Nunca contiene registros completos. Las cookies de Flask son legibles por el navegador, por lo que los nombres de archivo deben evitar datos privados. Una nueva vista previa válida reemplaza a la anterior.
+
+El servidor crea el archivo con nombre aleatorio y apertura exclusiva, fuera del directorio estático. La confirmación y la cancelación reclaman el archivo con la creación exclusiva de un marcador temporal de reserva. Una segunda solicitud con la misma cookie ya no encuentra el original. Tras confirmar, incluso con fallo de conexión, se elimina el temporal. Para reintentar, vuelve a cargar el CSV. Los abandonados se eliminan al recibir la siguiente solicitud a las rutas de importación después del vencimiento. No hay un proceso de limpieza en segundo plano.
+
+La respuesta 400 indica un problema de formulario, CSRF, filtro o archivo. La 410 indica una vista previa vencida, ajena, utilizada o inexistente. La 413 indica exceso de tamaño. Una carga sin ventas válidas responde 422 sin botón para guardar. Los fallos de configuración o PostgreSQL responden 503, una ruta desconocida 404 y los errores internos 500. Una base vacía válida devuelve 200.
+
+## Alcance operativo
+
+Solo para uso local bajo una cuenta de confianza, sin autenticación ni separación por usuarios de los datos persistentes. No habilites depuración ni expongas el servidor de desarrollo a redes externas. No hay migraciones nuevas. Las pruebas usan servidores temporales exclusivos. Para más detalles consulta [PostgreSQL](database.md).

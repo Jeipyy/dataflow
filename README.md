@@ -2,7 +2,7 @@
 
 Procesamiento de ventas en pesos chilenos (CLP) desde archivos CSV. DataFlow detecta problemas de formato, separa ventas repetidas y calcula indicadores sobre las filas aceptadas. Puede guardar las ventas en PostgreSQL bajo petición.
 
-La aplicación de terminal funciona sin servidor. Quedan pendientes la aplicación web y el dashboard.
+La aplicación web local permite revisar un CSV antes de confirmar, consultar indicadores filtrados, buscar ventas y revisar importaciones. La terminal funciona sin servidor. La base de datos es necesaria para las pantallas de consulta y para guardar.
 
 ## Instalación
 
@@ -24,7 +24,39 @@ source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 ```
 
-Para ejecutar sin las herramientas de prueba, instala `requirements.txt`. El proyecto utiliza Python, Pandas, Psycopg 3, PostgreSQL opcional y Pytest para pruebas.
+Para ejecutar sin las herramientas de prueba, instala `requirements.txt`. El proyecto utiliza Python, Pandas, Flask, Jinja, Flask-WTF, Psycopg 3, PostgreSQL y Pytest.
+
+## Demostración web aislada
+
+Con los binarios de PostgreSQL disponibles, ejecuta desde PowerShell con el entorno activo:
+
+```powershell
+python -X utf8 -m scripts.demo --pg-bin "C:\Program Files\PostgreSQL\18\bin"
+```
+
+Abre [DataFlow local](http://127.0.0.1:5001). El comando crea una base temporal independiente, aplica el esquema, carga las 1.000 ventas ficticias y abre el servidor solo en la interfaz local. Para otro puerto añade `--port 5002`. En Linux o macOS puedes pasar `--pg-bin "$(pg_config --bindir)"` si tienes el servidor instalado.
+
+Usa **Importar CSV** para descargar el ejemplo, procesarlo, revisar ventas e incidencias y confirmar o cancelar. **Dashboard** filtra los indicadores por fecha y categoría. **Ventas** permite buscar por producto e identificador, ordenar por importe o fecha y avanzar por páginas. **Importaciones** muestra totales por lote. Ctrl+C detiene la demo y descarta los datos temporales en un cierre normal.
+
+## Arranque habitual de Flask
+
+Para guardar de forma permanente, sigue [la configuración de PostgreSQL](docs/database.md). Define las variables en la terminal antes de iniciar la aplicación. No se carga un archivo `.env` automáticamente.
+
+```powershell
+python -X utf8 -m flask --app dataflow run --host 127.0.0.1 --port 5000
+```
+
+Visita [el dashboard](http://127.0.0.1:5000/dashboard). Si falta PostgreSQL, las consultas muestran un aviso. La [guía](http://127.0.0.1:5000/about), el formulario y la vista previa siguen disponibles. El arranque habitual no inserta ventas.
+
+| Variable | Uso |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión exclusiva de DataFlow. |
+| `SECRET_KEY` | Firma de sesión y CSRF. Si falta, se genera una clave aleatoria por proceso y reiniciar invalida las sesiones. |
+| `MAX_CONTENT_LENGTH` | Tamaño HTTP en bytes. Por defecto 6 MiB para admitir un archivo de hasta 5 MiB y el envoltorio multipart. |
+| `DATAFLOW_UPLOAD_DIR` | Directorio privado dedicado fuera de los archivos públicos. Predeterminado en el área temporal del sistema. |
+| `UPLOAD_TTL` | Vida de la vista previa en segundos, 1800 por defecto. Limpieza al acceder a las rutas de carga. |
+
+La vista previa conserva el archivo en el servidor y solo acepta una confirmación. Los importes del archivo pueden diferir de lo insertado si ya existen ventas. No hay autenticación, gráficos avanzados ni despliegue público. Usa exclusivamente en localhost. [Arquitectura, rutas y límites](docs/architecture.md).
 
 ## Procesar ventas
 
@@ -79,17 +111,20 @@ S001,2026-01-05,Mouse Inalámbrico,Periféricos,3,15000
 
 ## Arquitectura e indicadores
 
-Monolito modular. La CLI coordina el procesamiento y solicita la persistencia por separado.
+Monolito modular. La CLI y la web comparten el mismo ETL y solicitan la persistencia por separado.
 
 ```text
 dataflow/
 ├── __main__.py                           Terminal
+├── __init__.py, config.py                Fábrica y configuración web
+├── web/                                  Rutas y ciclo de solicitudes
+├── templates/, static/                   Jinja y estilos
 ├── csv_reader.py, sales_parser.py         Lectura educativa y conversión
 ├── metrics.py                            Indicadores en Python
 ├── etl/                                  Extracción, validación, limpieza, duplicados y tabla
 └── database/                             Conexión, persistencia y consultas
 data/sample/                              CSV ficticios
-scripts/                                  Generador reproducible
+scripts/                                  Generador y demostración aislada
 sql/                                      Esquema PostgreSQL
 tests/                                    Pruebas unitarias y de integración
 docs/                                     Guías de estudio y base de datos

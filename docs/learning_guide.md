@@ -107,3 +107,21 @@ Si S001 ya existe, PostgreSQL impide insertarla otra vez. El repositorio consult
 Las pruebas de integración ejecutan el esquema en un servidor PostgreSQL temporal, contrastan consultas con la referencia y fuerzan errores para comprobar la reversión. También simulan dos conexiones que intentan guardar el mismo lote. Consulta [la guía de base de datos](database.md) para habilitarlas.
 
 El recorrido completo de S001 queda así: línea 2, registro 1, venta válida, primera aparición, 3 unidades, 45.000 CLP, una contribución al resumen y, si se solicita guardar, una única fila persistente.
+
+
+## 9. Cómo viaja S001 desde el navegador
+
+Flask es la biblioteca que recibe solicitudes HTTP y devuelve respuestas. Al arrancar con `python -m flask --app dataflow run`, Flask busca la función `create_app()` en [el paquete](../dataflow/__init__.py). Esta fábrica construye una aplicación con su configuración. Las pruebas pueden construir otra con una carpeta temporal diferente, sin iniciar un servidor.
+
+Un Blueprint es un grupo de rutas. Por ejemplo, [uploads.py](../dataflow/web/uploads.py) reúne las operaciones sobre el mismo formulario. Flask combina su prefijo `/upload` con la ruta de cada función.
+
+1. Al abrir la página, el navegador envía un **GET** a `/upload`. La función devuelve HTML. Jinja completa la plantilla con valores de Python y reutiliza la navegación de `base.html`. El escape automático muestra como texto los signos especiales que vengan de un producto.
+2. El formulario envía un **POST** con el archivo en varias partes. Flask-WTF verifica un token CSRF antes de ejecutar la ruta. El token permite distinguir una solicitud del formulario de otra enviada desde un sitio ajeno aprovechando la sesión.
+3. La sesión vincula solicitudes consecutivas mediante una cookie firmada. Firmar permite detectar cambios, pero no cifra su contenido. Por eso el navegador solo conserva datos de control del lote. El servidor guarda temporalmente el CSV con un nombre aleatorio.
+4. `process_sales_csv(path)` realiza el recorrido de los apartados anteriores. S001 aparece en la vista previa con tres unidades y $45.000. Hasta aquí PostgreSQL no ha recibido ventas.
+5. Cancelar elimina el temporal. Confirmar envía otro POST con el identificador. El servidor verifica la sesión y la huella, reclama el archivo una sola vez y repite el ETL. Nunca acepta un precio calculado por el navegador.
+6. `save_import(get_db(), result)` obtiene una conexión asociada a la solicitud y guarda el lote en una transacción. Si S001 ya estaba registrada, se compara su contenido y se conserva la original.
+7. El servidor responde con una redirección 303 y el navegador hace un GET al comprobante. Recargar esa página repite la consulta del resultado, sin volver a guardar.
+8. Al volver al dashboard se ejecutan las consultas SQL de agregación. Flask entrega los resultados a Jinja, que aplica el filtro `clp`. Si la base estaba vacía y se confirmó el archivo original, el resumen muestra 20 ventas y $2.000.000.
+
+Para estudiar el recorrido, lee primero [el formulario](../dataflow/templates/upload.html), después la función `upload`, la [vista previa](../dataflow/templates/preview.html), `confirm` y [el dashboard](../dataflow/web/dashboard.py). En [la prueba de confirmación](../tests/integration/test_uploads_db.py) el cliente Flask hace solicitudes equivalentes y verifica lo que llega a PostgreSQL.
