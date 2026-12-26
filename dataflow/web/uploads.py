@@ -1,6 +1,7 @@
 """Session-bound previews and single-use confirmation."""
 
 import hashlib
+import os
 import secrets
 import time
 from contextlib import contextmanager
@@ -107,7 +108,7 @@ def _form(message=None):
 def upload():
     if request.method == "GET":
         return _form()
-    if len(request.files.getlist("file")) > 1:
+    if sum(1 for _ in request.files.items(multi=True)) > 1:
         return _form("Selecciona un solo archivo CSV.")
     file = request.files.get("file")
     if not file or not file.filename:
@@ -120,9 +121,11 @@ def upload():
         abort(413)
     token = secrets.token_hex(32)
     path = _path(token)
-    with path.open("xb") as output:
-        output.write(content)
+    # Reserve the name exclusively before accepting responsibility for cleanup.
+    output = open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600))
     try:
+        with output:
+            output.write(content)
         result = process_sales_csv(path)
         result.filename = name
         if not result.valid_rows:
