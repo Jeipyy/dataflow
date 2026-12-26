@@ -8,6 +8,8 @@ button:disabled {opacity:.55; cursor:default}
 .explorer button {grid-column:span 2}
 .pager {margin-top:12px}
 .sales td:last-child {font-weight:620}
+.about p {max-width:75ch}
+.history td:first-child {min-width:8rem}
 .scroll {overscroll-behavior-x:contain}
 .examples,#counts {display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr))}
 .examples button {justify-content:flex-start; text-align:left; gap:12px; padding:16px}

@@ -62,5 +62,5 @@ export function imports(state, examples) {
     finish('Simulación completada · ' + number(result.inserted) + ' nuevas · ' +
       number(result.existing) + ' existentes · ' + result.conflicts + ' conflictos con la sesión');
   };
-  return () => show(selected || examples.sample);
+  return () => show(examples.sample);
 }

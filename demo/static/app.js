@@ -2,14 +2,30 @@ import {dashboard} from './dashboard.js';
 import {explorer} from './sales.js';
 import {imports} from './imports.js';
 import {createSession} from './session.js';
-import {$} from './ui.js';
+import {$, element, row} from './ui.js';
+import {number} from './analytics.js';
+
+function renderHistory(history) {
+  $('#recent').replaceChildren(...history.slice(0, 5).map(({example, inserted}) => {
+    const item = element('div', undefined, 'row');
+    item.append(element('span', example.filename), element('p', number(inserted) + ' nuevas'));
+    return item;
+  }));
+  $('#history tbody').replaceChildren(...history.map(({example, inserted, existing, conflicts}, i) =>
+    row(i === history.length - 1 ? 'Carga inicial' : 'Simulación ' + (history.length - 1 - i),
+      example.filename, number(example.total_rows), number(example.records.length),
+      example.invalid_rows, example.duplicate_rows, example.conflict_rows,
+      number(inserted), number(existing), conflicts)));
+}
 
 function start(examples) {
   const state = createSession(examples.demo);
   const pages = new Map([
     ['dashboard', dashboard(state)],
     ['upload', imports(state, examples)],
-    ['sales', explorer(state)]
+    ['sales', explorer(state)],
+    ['imports', () => renderHistory(state.history)],
+    ['about', () => {}]
   ]);
 
   function navigate() {
@@ -23,6 +39,7 @@ function start(examples) {
       else link.removeAttribute('aria-current');
     });
     document.title = $('[data-page]:not([hidden]) h1').textContent + ' · DataFlow';
+    if (current === 'dashboard') renderHistory(state.history);
     pages.get(current)();
     window.scrollTo(0, 0);
     $('#content').focus({preventScroll:true});
@@ -32,6 +49,12 @@ function start(examples) {
     $('#content').focus();
   });
   window.addEventListener('hashchange', navigate);
+  $('#restore').onclick = () => {
+    Object.assign(state, createSession(examples.demo));
+    $('#overview').reset();
+    $('#search').reset();
+    location.hash = 'dashboard';
+  };
   navigate();
   $('#loading').hidden = true;
 }

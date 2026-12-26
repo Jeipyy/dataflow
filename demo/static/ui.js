@@ -39,5 +39,7 @@ export function liveForm(form, render) {
   form.addEventListener('input', render);
   form.addEventListener('submit', event => { event.preventDefault(); render(); });
   // The browser restores the controls after dispatching the reset event.
-  form.addEventListener('reset', () => setTimeout(render, 0));
+  form.addEventListener('reset', () => setTimeout(() => {
+    if (!form.closest('[data-page]').hidden) render();
+  }, 0));
 }
