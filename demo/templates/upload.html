@@ -1,0 +1,49 @@
+<section class="card stack">
+  <h2>Elige un archivo de ejemplo</h2>
+  <p>Python ya procesó estos CSV con el pipeline de DataFlow. Puedes revisar el resultado y simular la importación en tu navegador.</p>
+  <div class="examples">
+  {% for key, example in examples.items() %}
+    <button class="secondary" data-example="{{ key }}" aria-pressed="false">
+      {{ icon('file') }}<span>{{ example.title }}<small>{{ example.filename }}</small></span>
+    </button>
+  {% endfor %}
+  </div>
+  <details>
+    <summary>Estructura del CSV</summary>
+    <p>Seis columnas en UTF-8, separadas por comas. La fecha usa AAAA-MM-DD. La cantidad y el precio unitario en CLP son enteros positivos.</p>
+    <pre>sale_id,date,product,category,quantity,unit_price</pre>
+  </details>
+</section>
+<div id="receipt" class="notice row" role="status" tabindex="-1" hidden>
+  <span></span><a href="#dashboard">Ver dashboard {{ icon('arrow') }}</a>
+</div>
+<div class="stack" id="preview" hidden>
+  <section class="card stack">
+    <div class="row">
+      <h2>Resultado del procesamiento</h2>
+      <a id="original" download>{{ icon('download') }} Descargar CSV original</a>
+    </div>
+    <dl id="counts" aria-live="polite"></dl>
+    <div class="row">
+      <div><h2>Simular confirmación</h2><p id="comparison"></p></div>
+      <div class="actions">
+        <button id="cancel" class="secondary">Cancelar</button>
+        <button id="confirm">{{ icon('check') }}Confirmar simulación</button>
+      </div>
+    </div>
+    <small>Solo se agregan ventas nuevas. Las ventas existentes se conservan. Al recargar se recupera la demo inicial.</small>
+  </section>
+  <section class="card stack" id="issues">
+    <div class="row"><h2>Incidencias del archivo</h2><small>Una fila puede tener varios errores.</small></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Incidencias">
+      <table class="issues">
+        <thead><tr><th>Línea</th><th>ID</th><th>Tipo</th><th>Campo</th><th>Valor</th><th>Motivo</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card stack" id="accepted">
+    <div class="row"><h2>Ventas aceptadas por el ETL</h2><small>Valores normalizados antes de comparar con la sesión.</small></div>
+    {{ sales_table('Ventas aceptadas') }}
+  </section>
+</div>

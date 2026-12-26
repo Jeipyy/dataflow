@@ -1,11 +1,14 @@
 import {dashboard} from './dashboard.js';
 import {explorer} from './sales.js';
+import {imports} from './imports.js';
+import {createSession} from './session.js';
 import {$} from './ui.js';
 
 function start(examples) {
-  const state = {rows:examples.demo.records};
+  const state = createSession(examples.demo);
   const pages = new Map([
     ['dashboard', dashboard(state)],
+    ['upload', imports(state, examples)],
     ['sales', explorer(state)]
   ]);
 

@@ -9,6 +9,27 @@ button:disabled {opacity:.55; cursor:default}
 .pager {margin-top:12px}
 .sales td:last-child {font-weight:620}
 .scroll {overscroll-behavior-x:contain}
+.examples,#counts {display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr))}
+.examples button {justify-content:flex-start; text-align:left; gap:12px; padding:16px}
+.examples .icon {width:24px; height:24px; color:var(--accent)}
+.examples small {display:block; font-weight:450; margin-top:6px}
+.examples [aria-pressed=true] {border-color:var(--accent); background:var(--tint); color:var(--accent)}
+#counts {grid-template-columns:repeat(6,1fr); margin:0}
+#counts div {background:var(--bg); padding:12px; border-radius:var(--control)}
+dt {font-size:var(--xs); color:var(--muted)}
+dd {font-weight:650; font-size:18px; margin:4px 0 0}
+#counts div:nth-child(2) dd {color:var(--good)}
+.issues td:last-child {min-width:15rem}
+@media(max-width:1100px) {
+  #counts {grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px) {
+  #counts {grid-template-columns:repeat(2,minmax(0,1fr))}
+  dd {font-size:16px}
+  .examples {grid-template-columns:1fr}
+  .examples button {padding:10px 14px}
+  .examples small {margin-top:2px}
+}
 #ranking .row {font-size:var(--sm); margin-top:10px}
 @media(max-width:760px) {
   .heading p {display:block; font-size:var(--xs)}

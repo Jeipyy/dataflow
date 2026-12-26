@@ -1,6 +1,6 @@
 {% from "_ui.html" import icon %}
 {% set repo = 'https://github.com/Jeipyy/dataflow' %}
-{% set pages = [('dashboard','Dashboard','dashboard'),('sales','Ventas','sales')] %}
+{% set pages = [('dashboard','Dashboard','dashboard'),('upload','Probar importación','upload'),('sales','Ventas','sales')] %}
 {% macro sales_table(label) %}
 <div class="scroll" tabindex="0" role="region" aria-label="{{ label }}">
   <table class="sales">
@@ -69,7 +69,9 @@
         <div class="actions"><h1>{{ label }}</h1><span class="badge neutral">Demo interactiva</span></div>
         <p>Explora DataFlow con datos ficticios. Los cambios de esta demostración no afectan a otros visitantes.</p>
       </div>
-      {% if path == 'sales' %}
+      {% if path == 'dashboard' %}
+      <a class="button" href="#upload">{{ icon('upload') }}Probar importación</a>
+      {% elif path == 'sales' %}
       <button id="export">{{ icon('download') }}Exportar CSV</button>
       {% endif %}
     </div>
