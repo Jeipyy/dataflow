@@ -2,35 +2,18 @@
 
 [![CI](https://github.com/Jeipyy/dataflow/actions/workflows/ci.yml/badge.svg)](https://github.com/Jeipyy/dataflow/actions/workflows/ci.yml)
 
-DataFlow convierte archivos CSV de ventas en un dashboard de ingresos en pesos chilenos. Permite revisar errores antes de guardar, separar duplicados y explorar los resultados en PostgreSQL.
+DataFlow convierte archivos CSV de ventas en un dashboard de ingresos en pesos chilenos. Antes de guardar, identifica filas inválidas, ventas repetidas y conflictos de identificadores. Puedes revisar cada lote y exportar las ventas que coinciden con tus filtros.
+
+[Recorrido de cuatro minutos](docs/demo.md) · [Docker](#inicio-rápido-con-docker) · [Demo sin Docker](#demostración-web-aislada) · [Pruebas](#pruebas-y-calidad) · [Arquitectura](docs/architecture.md)
 
 ![Dashboard de la demo con 1.000 ventas, 2.350 unidades y $106.510.000 de ingresos](docs/screenshots/dashboard-light.png)
 
-[Docker](#inicio-rápido-con-docker) · [Demo sin Docker](#demostración-web-aislada) · [Arquitectura](docs/architecture.md) · [PostgreSQL](docs/database.md) · [Guía de aprendizaje](docs/learning_guide.md)
-
-## Inicio rápido con Docker
-
-Desde la raíz de un clon nuevo, con Docker Compose v2 y Python disponibles, genera las claves privadas una sola vez. El generador conserva cualquier `.env` existente. En ese caso revisa la [configuración](docs/docker.md) antes de continuar.
-
-```powershell
-python -m scripts.docker_env
-docker compose up --build
-```
-
-Abre [DataFlow en localhost](http://127.0.0.1:8000/dashboard). La primera ejecución crea una base vacía. Para ver 1.000 ventas ficticias, ejecuta en otra terminal desde el mismo directorio y actualiza la página.
-
-```powershell
-docker compose exec web python -m dataflow data/sample/sales_demo.csv --save
-```
-
-La carga de referencia suma $106.510.000 CLP. Detén los servicios con `docker compose down`. Las ventas permanecen en el volumen. [Guía de Docker, alternativa sin Python y diagnóstico](docs/docker.md).
-
 ## Funcionalidades
 
-- **Analizar** los ingresos mensuales, la participación de cada categoría y los productos líderes por unidades e ingresos. Las fechas son inclusivas. Los últimos 30 y 90 días y el año de referencia terminan en la última venta de toda la base.
-- **Importar** un CSV por selección o arrastre, revisar las filas válidas y sus incidencias y confirmar una sola vez. El historial conserva los totales de cada lote.
-- **Explorar** por producto, ID, período y categoría. Ordenar por fecha o importe y descargar todas las páginas filtradas. Consulta el [formato de exportación segura](docs/architecture.md#descarga-de-ventas) antes de reimportar.
-- **Procesar desde la terminal** sin iniciar Flask ni conectarse a PostgreSQL, salvo al solicitar persistencia.
+- **Importar** un CSV por selección o arrastre. La vista previa separa filas válidas e incidencias. Solo la confirmación guarda ventas y el historial conserva los totales de cada lote.
+- **Analizar** ingresos mensuales, participación por categoría y rankings de productos por unidades e ingresos. Los períodos rápidos terminan en la última venta disponible.
+- **Explorar y exportar** por producto, ID, fechas y categoría. La descarga incluye todas las páginas filtradas y aplica [protección frente a fórmulas](docs/architecture.md#descarga-de-ventas).
+- **Procesar desde la terminal** sin iniciar un servidor. La CLI solo consulta PostgreSQL si solicitas guardar con `--save`.
 
 ## Galería
 
@@ -45,6 +28,23 @@ Las capturas proceden de la demo con datos ficticios. El historial muestra tambi
 ## Tecnologías
 
 Python, Flask, Jinja, Flask-WTF, Pandas, Psycopg 3, PostgreSQL y Pytest. La interfaz usa CSS, JavaScript y SVG propios. Los gráficos utilizan [Chart.js 4.5.1, licencia MIT](dataflow/static/vendor/chart-LICENSE.md) y la tipografía es [Inter variable, licencia SIL OFL 1.1](dataflow/static/vendor/inter-LICENSE.txt), distribuida por `@fontsource-variable/inter` 5.2.8. Ambos recursos se sirven localmente, sin CDN ni compilación de frontend.
+
+## Inicio rápido con Docker
+
+Requiere Docker Compose v2 con contenedores Linux. Desde la raíz del repositorio, genera las claves privadas una sola vez con Python. En Linux o macOS usa `python3` si corresponde. Si ya tienes un archivo `.env`, el generador lo conserva. Revisa la [configuración de Compose](docs/docker.md) antes de continuar.
+
+```powershell
+python -m scripts.docker_env
+docker compose up --build
+```
+
+Abre [DataFlow en localhost](http://127.0.0.1:8000/dashboard). La primera ejecución crea una base vacía. Para ver 1.000 ventas ficticias, ejecuta en otra terminal desde el mismo directorio y actualiza la página.
+
+```powershell
+docker compose exec web python -m dataflow data/sample/sales_demo.csv --save
+```
+
+La carga de referencia suma $106.510.000 CLP. Detén los servicios con `docker compose down`. Las ventas permanecen en el volumen. [Guía de Docker, alternativa sin Python y diagnóstico](docs/docker.md).
 
 ## Instalación manual
 
@@ -66,39 +66,31 @@ source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 ```
 
-Para ejecutar sin las herramientas de prueba, instala `requirements.txt`.
+Para ejecutar solo la aplicación puedes sustituir `requirements-dev.txt` por `requirements.txt`. Si PowerShell bloquea la activación, omite esa línea y usa `.\.venv\Scripts\python.exe` en lugar de `python` a partir de la instalación de dependencias.
 
 ## Demostración web aislada
 
-Con los binarios de PostgreSQL disponibles, ejecuta desde PowerShell con el entorno activo:
+Con el entorno activo, indica la carpeta de los binarios del servidor PostgreSQL. La demo necesita `initdb`, `pg_ctl` y `postgres`. Ajusta la versión de la ruta si corresponde y ejecuta como usuario normal.
 
 ```powershell
 python -X utf8 -m scripts.demo --pg-bin "C:\Program Files\PostgreSQL\18\bin"
 ```
 
-Abre [DataFlow local](http://127.0.0.1:5001). El comando crea una base temporal independiente, aplica el esquema, carga las 1.000 ventas ficticias y abre el servidor solo en la interfaz local. Para otro puerto añade `--port 5002`. En Linux o macOS puedes pasar `--pg-bin "$(pg_config --bindir)"` si tienes el servidor instalado.
+En Linux o macOS, si `pg_config` apunta a la instalación del servidor, usa el siguiente comando.
 
-Usa **Importar CSV** para descargar el ejemplo, procesarlo, revisar ventas e incidencias y confirmar o cancelar. **Dashboard** filtra los indicadores por fecha y categoría. **Ventas** permite buscar por producto e identificador, ordenar por importe o fecha y avanzar por páginas. **Importaciones** muestra totales por lote. Ctrl+C detiene la demo y descarta los datos temporales en un cierre normal.
-
-## Arranque habitual de Flask
-
-Para guardar de forma permanente, sigue [la configuración de PostgreSQL](docs/database.md). Define las variables en la terminal antes de iniciar la aplicación. No se carga un archivo `.env` automáticamente.
-
-```powershell
-python -X utf8 -m flask --app dataflow run --host 127.0.0.1 --port 5000
+```bash
+python -X utf8 -m scripts.demo --pg-bin "$(pg_config --bindir)"
 ```
 
-Visita [el dashboard](http://127.0.0.1:5000/dashboard). Si falta PostgreSQL, las consultas muestran un aviso. La [guía](http://127.0.0.1:5000/about), el formulario y la vista previa siguen disponibles. El arranque habitual no inserta ventas.
+Abre [el dashboard temporal](http://127.0.0.1:5001/dashboard) con 1.000 ventas ficticias y sigue el [recorrido guiado](docs/demo.md). Para otro puerto añade `--port 5002`. Ctrl+C detiene la demo y descarta la base en un cierre normal.
 
-| Variable | Uso |
-|---|---|
-| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión exclusiva de DataFlow. |
-| `SECRET_KEY` | Firma de sesión y CSRF. Si falta, se genera una clave aleatoria por proceso y reiniciar invalida las sesiones. |
-| `MAX_CONTENT_LENGTH` | Tamaño HTTP en bytes. Por defecto 6 MiB para admitir un archivo de hasta 5 MiB y el envoltorio multipart. |
-| `DATAFLOW_UPLOAD_DIR` | Directorio privado dedicado fuera de los archivos públicos. Predeterminado en el área temporal del sistema. |
-| `UPLOAD_TTL` | Vida de la vista previa en segundos, 1800 por defecto. Limpieza al acceder a las rutas de carga. |
+### Flask con una base persistente
 
-La vista previa conserva el archivo en el servidor y solo acepta una confirmación. Los importes del archivo pueden diferir de lo insertado si ya existen ventas. No hay autenticación ni despliegue público. Usa exclusivamente en localhost. [Arquitectura, rutas y límites](docs/architecture.md).
+Prepara una [base exclusiva de DataFlow](docs/database.md) y define las [variables de conexión y sesión](docs/architecture.md#configuración-local-de-flask) en la terminal. El arranque manual no carga `.env` ni inserta ventas.
+
+```shell
+python -X utf8 -m flask --app dataflow run --host 127.0.0.1 --port 5000
+```
 
 ## Procesar ventas
 
@@ -125,8 +117,6 @@ result = process_sales_csv("data/sample/sales_sample.csv")
 print(result.records[0])
 print(result.metrics["monthly_revenue"])
 ```
-
-Para regenerar únicamente el archivo de demostración ejecuta `python scripts/generate_demo_data.py`. Usa el catálogo de referencia, semilla 2026 y un volumen mensual fijo.
 
 ## Contrato CSV
 
@@ -187,36 +177,31 @@ docker/                                   Inicialización y permisos de Compose
 .github/workflows/                        Integración continua
 ```
 
-`read_sales_csv` y `parse_sales` permiten estudiar texto y conversión por separado. El ETL usa `csv.reader` para comprobar las cabeceras antes de crear diccionarios. Reutiliza `parse_sale`, conserva los originales y calcula `amount` con Pandas. Los textos como `NA` y las fechas de Python se mantienen como objetos.
+El servidor calcula los importes en CLP a partir de cantidad y precio. El ticket promedio divide los ingresos por el número de ventas y se redondea a dos decimales. La [guía de aprendizaje](docs/learning_guide.md) sigue una venta desde la lectura del CSV hasta el gráfico mensual.
 
-El resumen incluye ventas, unidades, productos y categorías distintos, ingresos, ticket medio, rankings y meses AAAA-MM. Los ingresos son cantidad por precio, sin descontar costos. El promedio usa `Decimal` con dos decimales y mitades hacia arriba. Los empates se ordenan por nombre Unicode. Sin ventas válidas, totales y ticket son cero y las agrupaciones quedan vacías.
+## Pruebas y calidad
 
-**Límites.** Procesamiento en memoria hasta 5 MiB y 50.000 registros, sujeto también al límite de campo de `csv`. Los máximos de cantidad, precio y filas acotan la suma a 5 × 10¹⁸ CLP, dentro de `int64`. El resumen de una carga corresponde al archivo y puede diferir del acumulado histórico.
-
-## PostgreSQL, pruebas y calidad
-
-Consulta la [configuración y el modelo](docs/database.md) antes de usar `--save`. Se requiere una base exclusiva de DataFlow con [el esquema](sql/schema.sql) aplicado y las cinco variables de [.env.example](.env.example) definidas en el proceso. El programa no carga archivos de secretos.
-
-```shell
-python -m dataflow data/sample/sales_sample.csv --save
-python -m pytest
-```
-
-Sin `DATAFLOW_TEST_PG_BIN` se omiten las pruebas de integración. Para habilitarlas, indica el directorio de los binarios locales de PostgreSQL. La suite crea su propio clúster temporal.
+Con las dependencias de desarrollo instaladas, define `DATAFLOW_TEST_PG_BIN` antes de ejecutar Pytest. Además del servidor, las pruebas de permisos necesitan `psql`. Sin esa variable se omiten las pruebas que requieren PostgreSQL.
 
 ```powershell
 $env:DATAFLOW_TEST_PG_BIN = "C:\Program Files\PostgreSQL\18\bin"
-python -m pytest -ra --cov --cov-report=term-missing
-python -m ruff check
-python -m ruff format --check
 ```
 
-En Linux o macOS usa `export DATAFLOW_TEST_PG_BIN="$(pg_config --bindir)"` si tienes instalado el servidor. Ejecuta las pruebas como usuario normal.
+En Linux o macOS usa `export DATAFLOW_TEST_PG_BIN="$(pg_config --bindir)"`. Después ejecuta los mismos comandos en ambos sistemas.
 
-El [workflow de CI](.github/workflows/ci.yml) comprueba dependencias, formato, pruebas y cobertura. Rechaza pruebas omitidas y verifica en otro trabajo el arranque de Compose, la persistencia y la reimportación.
+```shell
+python -m pip check
+python -m ruff check
+python -m ruff format --check
+python -m pytest -ra --cov --cov-report=term-missing
+```
+
+El [workflow de CI](.github/workflows/ci.yml) comprueba Python 3.11 y 3.13, rechaza omisiones y prueba el arranque de Compose, la persistencia y la reimportación.
 
 ## Limitaciones
 
-Uso local en un equipo de confianza. No hay autenticación ni aislamiento de los datos guardados entre usuarios. Las cookies funcionan sobre HTTP local. No expongas el puerto a internet. El ETL procesa cada archivo en memoria. El historial conserva contadores, no el detalle de cada error. Los cambios de esquema sobre bases persistentes requieren planificación manual.
+- Uso local en un equipo de confianza. No hay autenticación ni separación entre usuarios de las ventas almacenadas. No expongas el puerto a internet.
+- El ETL procesa en memoria hasta 5 MiB y 50.000 registros por archivo. También se aplica el límite de longitud de campo del lector CSV.
+- El historial conserva contadores. Las incidencias individuales se consultan en la vista previa. Los cambios de esquema en bases persistentes requieren planificación manual.
 
-[Guía de aprendizaje con la venta S001](docs/learning_guide.md) · [Cambios del proyecto](CHANGELOG.md)
+[Documentación de PostgreSQL](docs/database.md) · [Cambios del proyecto](CHANGELOG.md)

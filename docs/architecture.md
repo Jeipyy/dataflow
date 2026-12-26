@@ -13,6 +13,18 @@ La aplicación es un monolito modular. La terminal y Flask comparten la misma fu
 | `web/errors.py` | Mensajes públicos en español y registro del tipo de fallo y ruta lógica. |
 | `database/queries.py` y `repository.py` | Filtros y agregaciones SQL, paginación, transacción y prevención de duplicados. |
 
+## Configuración local de Flask
+
+| Variable | Uso |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión exclusiva de DataFlow. |
+| `SECRET_KEY` | Firma de sesión y CSRF. Si falta, se genera una clave aleatoria por proceso y reiniciar invalida las sesiones. |
+| `MAX_CONTENT_LENGTH` | Tamaño HTTP en bytes. Por defecto 6 MiB para admitir un archivo de hasta 5 MiB y el envoltorio multipart. |
+| `DATAFLOW_UPLOAD_DIR` | Directorio privado dedicado fuera de los archivos públicos. Predeterminado en el área temporal del sistema. |
+| `UPLOAD_TTL` | Vida de la vista previa en segundos, 1800 por defecto. Limpieza al acceder a las rutas de carga. |
+
+Define las variables en la terminal para la ejecución manual. El generador de Compose crea un archivo privado para los contenedores. El programa Python no lee ese archivo por sí mismo.
+
 ## Contrato HTTP
 
 | Método y ruta | Comportamiento |

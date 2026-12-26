@@ -2,13 +2,18 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/production-readiness]
+    branches: [main, 'feature/**', 'fix/**', 'release/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Keep the PR merge check separate from checks of individual branch heads.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   tests:
@@ -36,7 +41,8 @@ jobs:
           test -x "$bin"
           dir=$(dirname "$bin")
           "$bin" --version
-          test -x "$dir/pg_ctl" && test -x "$dir/psql"
+          test -x "$dir/pg_ctl"
+          test -x "$dir/psql"
           echo "DATAFLOW_TEST_PG_BIN=$dir" >> "$GITHUB_ENV"
       - name: Run all tests with a temporary cluster
         run: |
@@ -70,6 +76,10 @@ jobs:
           docker compose up --build --wait --wait-timeout 120
           curl -fsS http://127.0.0.1:8000/dashboard > "$RUNNER_TEMP/dashboard"
           grep -F "Todavía no hay ventas" "$RUNNER_TEMP/dashboard"
+          for resource in sample static/vendor/chart.js static/vendor/inter.woff2 static/js/dashboard.js static/css/styles.css; do
+            curl -fsS "http://127.0.0.1:8000/$resource" -o "$RUNNER_TEMP/resource"
+            test -s "$RUNNER_TEMP/resource"
+          done
       - name: Load, recreate containers and check persistence
         run: |
           docker compose exec -T web python -m dataflow data/sample/sales_demo.csv --save | grep -F "Insertadas: 1000"
