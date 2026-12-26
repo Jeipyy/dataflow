@@ -9,6 +9,28 @@ S001,2026-01-05,Mouse Inalámbrico,Periféricos,3,15000
 
 ## 1. Orden de lectura
 
+### Vocabulario para leer el código
+
+Una variable da nombre a un valor. Su tipo determina qué operaciones tienen sentido. El archivo contiene texto. Para calcular el importe de S001 hay que obtener enteros.
+
+```python
+from dataflow.csv_reader import read_sales_csv
+from dataflow.etl.pipeline import process_sales_csv
+
+path = "data/sample/sales_sample.csv"
+rows = read_sales_csv(path)
+original = rows[0]
+result = process_sales_csv(path)
+sale = result.records[0]
+print(original["quantity"], type(original["quantity"]))  # 3, str
+print(sale["quantity"], type(sale["quantity"]))          # 3, int
+print(sale["amount"])                                    # 45000
+```
+
+`rows` es una lista ordenada. `rows[0]` es su primer diccionario, que asocia nombres de columnas con valores. La expresión `"3" * 2` repite texto y da `"33"`. En cambio, `3 * 2` da el entero `6`. Separar la lectura y la conversión evita confundir ambas operaciones.
+
+Un módulo es un archivo Python. Con `from ... import ...` se obtiene una función definida en otro módulo. Cada llamada recibe argumentos y devuelve un valor mediante `return`. Aquí los dos lectores abren el mismo archivo por separado para comparar resultados. En el flujo normal basta con llamar a `process_sales_csv`.
+
 Empieza por [csv_reader.py](../dataflow/csv_reader.py), [sales_parser.py](../dataflow/sales_parser.py) y [metrics.py](../dataflow/metrics.py). Permiten estudiar una venta sin ocuparse todavía de la base de datos. Después sigue [el coordinador](../dataflow/etl/pipeline.py) y abre los módulos que llama. Termina con la terminal, la base de datos y las pruebas de integración.
 
 La terminal sigue otro orden. Al ejecutar `python -m dataflow data/sample/sales_sample.csv`, Python abre [__main__.py](../dataflow/__main__.py). La función `main` obtiene la ruta con `argparse` y llama al coordinador.
@@ -126,7 +148,7 @@ Un Blueprint es un grupo de rutas. Por ejemplo, [uploads.py](../dataflow/web/upl
 
 Para estudiar el recorrido, lee primero [el formulario](../dataflow/templates/upload.html), después la función `upload`, la [vista previa](../dataflow/templates/preview.html), `confirm` y [el dashboard](../dataflow/web/dashboard.py). En [la prueba de confirmación](../tests/integration/test_uploads_db.py) el cliente Flask hace solicitudes equivalentes y verifica lo que llega a PostgreSQL.
 
-## De los controles de la página a PostgreSQL
+## 10. De los controles de la página a PostgreSQL
 
 Abre la demo y elige **Monitores**. Al aplicar el filtro, el navegador solicita
 `/dashboard?category=Monitores` junto con los otros campos del formulario.
@@ -184,3 +206,21 @@ sin aplicar la paginación de la tabla. El escritor CSV entrecomilla los campos 
 protege los textos que una hoja de cálculo podría interpretar como fórmulas.
 Revisa el [contrato de descarga](architecture.md#descarga-de-ventas) para entender
 por qué un texto exportado puede incluir un apóstrofo adicional.
+
+### Dónde aparece S001
+
+Con la base inicialmente vacía y solo [el ejemplo](../data/sample/sales_sample.csv) confirmado, S001 aporta tres unidades y $45.000 a enero de 2026. El total mensual es $506.000 y el del archivo es $2.000.000. El ticket promedio divide los ingresos por 20 ventas, no por 48 unidades. El gráfico recibe el agregado de enero. La tabla de Ventas permite encontrar el registro original buscando S001.
+
+En [queries.py](../dataflow/database/queries.py), `monthly_metrics` utiliza SQL para agrupar las ventas por año y mes. `sum(quantity::numeric * unit_price)` vuelve a calcular los importes a partir de los campos guardados. El servidor usa el mismo filtro que los indicadores. [test_dashboard.py](../tests/integration/test_dashboard.py) comprueba el resultado en HTML con una base temporal.
+
+## 11. Por qué existen dos contenedores
+
+El [Dockerfile](../Dockerfile) describe cómo construir la imagen web. Un contenedor es una instancia en ejecución de esa imagen. Gunicorn atiende las solicitudes y llama a la aplicación que crea Flask. El servicio `db` ejecuta PostgreSQL. [Compose](../compose.yaml) los conecta por una red interna y monta un volumen para que S001 sobreviva a la sustitución de los contenedores. El archivo de una vista previa sigue siendo temporal.
+
+La carga opcional ejecuta `python -m dataflow data/sample/sales_demo.csv --save` dentro de la web. Usa el mismo ETL y la misma transacción que la interfaz. Este archivo contiene identificadores que comienzan con D. Para seguir S001 utiliza el ejemplo pequeño.
+
+## 12. Cómo se comprueba un cambio
+
+Una prueba unitaria verifica una función con entradas conocidas. Una prueba de integración puede seguir la venta desde el formulario hasta la tabla SQL. En [conftest.py](../tests/integration/conftest.py), Pytest prepara el clúster temporal una vez por sesión y proporciona un esquema independiente a cada prueba que usa `db`.
+
+El [workflow de CI](../.github/workflows/ci.yml) automatiza Ruff, Pytest y la cobertura en Linux. Lee el XML de Pytest para detectar omisiones. Otro trabajo construye los contenedores, carga el archivo grande, recrea los servicios y repite la carga. Espera 1.000 ventas existentes y ninguna nueva. Así verifica tanto el volumen como el tratamiento de duplicados.
