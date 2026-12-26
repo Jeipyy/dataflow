@@ -41,3 +41,25 @@ def test_export(web_client, db, sample):
     assert db.execute("SELECT category FROM sales WHERE sale_id='-id'").fetchone()[0] == "@test"
     for query in ("?sort=invalid", "?start=no", "?q=%00"):
         assert web_client.get("/sales/export.csv" + query).status_code == 400
+
+
+def test_export_crosses_batch_boundary(web_client, db, sample):
+    result = process_sales_csv(sample.with_name("sales_demo.csv"))
+    save_import(db, result)
+    exported = rows(web_client, "?size=10&page=2&sort=amount_desc")
+    assert len(exported) == len({item["sale_id"] for item in exported}) == 1000
+    amounts = [int(row["quantity"]) * int(row["unit_price"]) for row in exported]
+    assert amounts == sorted(amounts, reverse=True)
+    assert sum(amounts) == 106510000
+
+
+def test_export_failure_closes_spool(web_client, db, monkeypatch):
+    from tempfile import SpooledTemporaryFile
+
+    spool = SpooledTemporaryFile()
+    monkeypatch.setattr("dataflow.web.export.SpooledTemporaryFile", lambda **kwargs: spool)
+    db.execute("ALTER TABLE sales RENAME TO unavailable_sales")
+    response = web_client.get("/sales/export.csv")
+    assert response.status_code == 503 and spool.closed
+    assert "Content-Disposition" not in response.headers
+    assert "unavailable_sales" not in response.text
