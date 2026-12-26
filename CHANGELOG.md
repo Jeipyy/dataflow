@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Demostración estática interactiva
+
+- Construcción reproducible con el ETL de DataFlow y los tres CSV ficticios.
+- Dashboard con filtros, explorador de ventas y exportación en el navegador.
+- Vista previa de incidencias, confirmación simulada e historial de sesión restablecible.
+- Pruebas de equivalencia con PostgreSQL y construcción automática del artefacto. El despliegue en Pages requiere autorización manual desde `main`.
+
 ### 1.0.0 · Candidata a publicación
 
 Primera versión propuesta para uso local. Pendiente de revisión y publicación.

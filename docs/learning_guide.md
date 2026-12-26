@@ -224,3 +224,9 @@ La carga opcional ejecuta `python -m dataflow data/sample/sales_demo.csv --save`
 Una prueba unitaria verifica una función con entradas conocidas. Una prueba de integración puede seguir la venta desde el formulario hasta la tabla SQL. En [conftest.py](../tests/integration/conftest.py), Pytest prepara el clúster temporal una vez por sesión y proporciona un esquema independiente a cada prueba que usa `db`.
 
 El [workflow de CI](../.github/workflows/ci.yml) automatiza Ruff, Pytest y la cobertura en Linux. Lee el XML de Pytest para detectar omisiones. Otro trabajo construye los contenedores, carga el archivo grande, recrea los servicios y repite la carga. Espera 1.000 ventas existentes y ninguna nueva. Así verifica tanto el volumen como el tratamiento de duplicados.
+
+## 13. Qué cambia al abrir la demo estática
+
+En Flask, cada consulta del dashboard llega al servidor. PostgreSQL agrupa las ventas y Jinja genera el HTML de la respuesta. En la [demo estática](public_demo.md), GitHub Actions ejecuta Python antes de la visita. El generador transforma los tres CSV en un archivo JSON con registros, indicadores y errores. GitHub Pages puede servir esos archivos tal como se construyeron.
+
+Prueba **Ventas de ejemplo** en **Probar importación**. Tras confirmar, busca S001 en Ventas y recarga la pestaña. S001 desaparece porque la lista de ventas solo vivía en memoria. En la aplicación completa, una transacción confirmada guarda S001 en PostgreSQL y puedes volver a consultarla.
