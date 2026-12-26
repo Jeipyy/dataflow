@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: ${DB_NAME:-dataflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env first}
+      DB_USER: ${DB_USER:-dataflow_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Generate .env first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/schema.sql:/sql/schema.sql:ro
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-dataflow.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-dataflow}
+      DB_USER: ${DB_USER:-dataflow_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Generate .env first}
+      SECRET_KEY: ${SECRET_KEY:?Generate .env first}
+      MAX_CONTENT_LENGTH: ${MAX_CONTENT_LENGTH:-6291456}
+      DATAFLOW_UPLOAD_DIR: ${DATAFLOW_UPLOAD_DIR:-/tmp/dataflow-previews}
+      UPLOAD_TTL: ${UPLOAD_TTL:-1800}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/dashboard', timeout=4).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  pgdata:
