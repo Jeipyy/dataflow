@@ -1,4 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="card"><p role="alert">{{ message }}</p><a href="/about">Consultar la guía de DataFlow</a></section>
+<div role="alert">
+{% if request.path.startswith('/upload') or title in ['Error 410','Error 413'] %}
+{{ empty('Revisa la importación', message, '/upload', 'Volver a seleccionar archivo','file') }}
+{% elif title == 'Error 503' %}
+{{ empty('No pudimos consultar las ventas', message, '/about', 'Consultar la guía de DataFlow','database') }}
+{% elif title == 'Error 400' %}
+{{ empty('Revisa los filtros', message, request.path, 'Quitar filtros') }}
+{% else %}
+{{ empty('Página no encontrada' if title == 'Error 404' else 'Operación interrumpida', message, '/dashboard', 'Ir al dashboard') }}
+{% endif %}
+</div>
 {% endblock %}

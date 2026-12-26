@@ -1,19 +1,30 @@
 {% extends "base.html" %}
-{% block action %}<a class="button" href="{{ url_for('browse.export_sales', start=selected.start, end=selected.end, category=selected.category, q=selected.term, sort=sort) }}">Exportar CSV</a>{% endblock %}
+{% block subtitle %}<p>Busca ventas por producto o identificador y exporta los resultados.</p>{% endblock %}
+{% block action %}
+<a class="button" href="{{ url_for('browse.export_sales', start=selected.start, end=selected.end, category=selected.category, q=selected.term, sort=sort) }}">{{ icon('download') }}Exportar CSV</a>
+{% endblock %}
 {% block content %}
-<form class="card controls">
-<label>Producto o ID<input type="search" name="q" placeholder="Buscar ventas" maxlength="200" value="{{ selected.term }}"></label>
-<label>Ordenar por<select name="sort">
-{% for value,label in [('date_desc','Más recientes'),('date_asc','Más antiguas'),('amount_desc','Mayor importe'),('amount_asc','Menor importe')] %}
-<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
-</select></label>
-<label>Filas por página<select name="size">{% for n in [10,20,50] %}<option {% if n == size %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
-{% include "_filters.html" %}
+<form class="card controls explorer">
+  <label class="search">Producto o ID<input type="search" name="q" placeholder="Buscar ventas" maxlength="200" value="{{ selected.term }}"></label>
+  <label>Ordenar por<select name="sort">
+  {% for value,label in [('date_desc','Más recientes'),('date_asc','Más antiguas'),('amount_desc','Mayor importe'),('amount_asc','Menor importe')] %}
+  <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label>
+  <label>Filas por página<select name="size">{% for n in [10,20,50] %}<option {% if n == size %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+  {% include "_filters.html" %}
 </form>
-<section class="card">
-{% if records %}{% include "_sales.html" %}
-{% elif categories %}No hay coincidencias en esta página. <a href="/sales">Ver todas las ventas</a>
-{% else %}Todavía no hay ventas. <a href="/upload">Importar CSV</a>{% endif %}
-{% include "_pager.html" %}
+{% if records %}
+<section class="card stack">
+  <div class="row"><h2>Ventas registradas <span class="badge neutral">{{ total }}</span></h2>
+    {% set count = [selected.start,selected.end,selected.term,selected.category]|select|list|length %}
+    {% if count %}<a href="/sales">Filtros activos ({{ count }}) {{ icon('close') }}</a>{% endif %}
+  </div>
+  {% include "_sales.html" %}
+  {% include "_pager.html" %}
 </section>
+{% elif categories %}
+{{ empty('No hay coincidencias en esta página', 'Prueba otro producto o amplía el rango de fechas.', '/sales', 'Ver todas las ventas','sales') }}
+{% else %}
+{{ empty('Todavía no hay ventas', 'Carga un archivo para empezar a explorar tus ventas.', '/upload', 'Importar CSV','sales') }}
+{% endif %}
 {% endblock %}

@@ -1,6 +1,20 @@
-<div class="scroll" tabindex="0"><table>
-<thead><tr><th>ID</th><th>Fecha</th><th>Producto</th><th>Categoría</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead>
-<tbody>{% for sale in records %}
-<tr><td>{{ sale.sale_id }}</td><td>{{ sale.date.strftime('%d/%m/%Y') }}</td><td>{{ sale.product }}</td><td>{{ sale.category }}</td>
-<td>{{ sale.quantity }}</td><td>{{ sale.unit_price|clp }}</td><td>{{ sale.amount|clp }}</td></tr>
-{% endfor %}</tbody></table></div>
+{% macro sortable(column, title) %}
+{% if sort is defined %}
+  {% set active = sort.startswith(column) %}
+  {% set descending = sort.endswith('desc') %}
+  {% set direction = 'asc' if active and descending else 'desc' %}
+  <th {% if active %}aria-sort="{{ 'descending' if descending else 'ascending' }}"{% endif %}>
+    <a href="{{ url_for('browse.sales', start=selected.start, end=selected.end, q=selected.term, category=selected.category, size=size, sort=column ~ '_' ~ direction) }}">{{ title }} {{ ('↓' if descending else '↑') if active else '↕' }}</a>
+  </th>
+{% else %}<th>{{ title }}</th>{% endif %}
+{% endmacro %}
+<div class="scroll" tabindex="0" role="region" aria-label="Tabla de ventas">
+<table class="sales">
+  <thead><tr><th>ID</th>{{ sortable('date','Fecha') }}<th>Producto</th><th>Categoría</th><th>Cantidad</th><th>Precio unitario</th>{{ sortable('amount','Importe') }}</tr></thead>
+  <tbody>{% for sale in records %}
+  <tr><td>{{ sale.sale_id }}</td><td>{{ sale.date.strftime('%d/%m/%Y') }}</td><td>{{ sale.product }}</td>
+    <td><span class="badge neutral">{{ sale.category }}</span></td>
+    <td>{{ sale.quantity }}</td><td>{{ sale.unit_price|clp }}</td><td><b>{{ sale.amount|clp }}</b></td></tr>
+  {% endfor %}</tbody>
+</table>
+</div>
