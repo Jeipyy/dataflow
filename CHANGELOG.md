@@ -2,21 +2,29 @@
 
 ## Unreleased
 
-### Procesamiento y persistencia
+### 1.0.0 · Candidata a publicación
 
-- Lectura, validación y transformación de archivos CSV de ventas con Pandas y cálculo de indicadores en CLP.
-- Detección de duplicados y conflictos por identificador. Importación transaccional en PostgreSQL desde la CLI o la web.
-- Tres datasets ficticios y un generador reproducible para la demostración.
+Primera versión propuesta para uso local. Pendiente de revisión y publicación.
 
-### Aplicación local
+#### Funcionalidades
 
-- Vista previa de un solo uso, confirmación y cancelación con protección CSRF.
-- Dashboard filtrable, temas claro y oscuro, gráficos locales, historial y explorador de ventas paginado.
-- Descarga de todas las ventas filtradas con protección de campos de texto para hojas de cálculo.
-- Ajustes de legibilidad de tablas largas y fechas en móvil. Respuestas dinámicas sin almacenamiento en caché y validación de límites de carga.
+- Procesamiento de ventas en CLP por terminal o web, con validación de archivos CSV, transformación con Pandas e indicadores por mes, producto y categoría.
+- Importación transaccional en PostgreSQL con detección de duplicados y conflictos, sin sobrescribir ventas guardadas.
+- Vista previa de filas e incidencias, confirmación, cancelación e historial de importaciones.
+- Dashboard con gráficos interactivos, temas claro y oscuro y filtros por fecha y categoría.
+- Explorador de ventas con búsqueda, ordenamiento, paginación y exportación de todas las coincidencias.
+- [Demostración guiada](docs/demo.md) con datos ficticios y PostgreSQL temporal. Alternativa persistente con [Docker Compose](docs/docker.md) y Gunicorn.
 
-### Ejecución y calidad
+#### Calidad y correcciones
 
-- Demostración con PostgreSQL temporal y alternativa persistente mediante Docker Compose, Gunicorn y una cuenta de aplicación con permisos restringidos.
-- Pytest con cobertura, Ruff y comprobaciones de integración y persistencia en GitHub Actions.
-- Documentación de instalación, arquitectura, uso y recorrido de la venta S001.
+- Pruebas con PostgreSQL aislado, cobertura de Python y revisión de código con Ruff.
+- Integración continua en GitHub Actions para la rama principal, desarrollo, correcciones, lanzamientos y solicitudes de integración hacia `main`. Verificación de recursos estáticos, persistencia y reimportación en Compose.
+- Ajuste de textos extensos en tablas y de los intervalos de fechas en pantallas pequeñas.
+- Enlace de configuración de PostgreSQL actualizado para consultar la documentación de la rama principal.
+
+#### Seguridad
+
+- Protección CSRF, expiración de vistas previas y confirmaciones de un solo uso vinculadas a la sesión.
+- Consultas parametrizadas, ordenamiento restringido y protección de campos de texto contra fórmulas al exportar.
+- Respuestas dinámicas sin almacenamiento en caché y archivos temporales privados.
+- Configuración de Compose con credenciales generadas localmente, cuenta de base de datos con permisos limitados y servicio web publicado en la interfaz de bucle local.
