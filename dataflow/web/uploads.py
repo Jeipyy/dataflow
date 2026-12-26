@@ -1,19 +1,29 @@
 """Session-bound previews and single-use confirmation."""
 
 import hashlib
+import os
 import secrets
 import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from psycopg.rows import dict_row
 
 from ..database.repository import save_import
 from ..etl.extract import MAX_BYTES, FileError
 from ..etl.pipeline import process_sales_csv
 from . import get_db
-from .errors import error_page
 
 uploads = Blueprint("uploads", __name__, url_prefix="/upload")
 
@@ -89,14 +99,16 @@ def _take():
 
 
 def _form(message=None):
-    return render_template("upload.html", title="Importar CSV", error=message), 400 if message else 200
+    return render_template(
+        "upload.html", title="Importar CSV", error=message
+    ), 400 if message else 200
 
 
 @uploads.route("", methods=["GET", "POST"])
 def upload():
     if request.method == "GET":
         return _form()
-    if len(request.files.getlist("file")) > 1:
+    if sum(1 for _ in request.files.items(multi=True)) > 1:
         return _form("Selecciona un solo archivo CSV.")
     file = request.files.get("file")
     if not file or not file.filename:
@@ -109,9 +121,11 @@ def upload():
         abort(413)
     token = secrets.token_hex(32)
     path = _path(token)
-    with path.open("xb") as output:
-        output.write(content)
+    # Reserve the name exclusively before accepting responsibility for cleanup.
+    output = open(path, "xb", opener=lambda name, flags: os.open(name, flags, 0o600))
     try:
+        with output:
+            output.write(content)
         result = process_sales_csv(path)
         result.filename = name
         if not result.valid_rows:
@@ -121,7 +135,11 @@ def upload():
             with _claim(previous) as reserved:
                 if reserved:
                     previous.unlink(missing_ok=True)
-        session["pending"] = {"id": token, "name": name, "digest": hashlib.sha256(content).hexdigest()}
+        session["pending"] = {
+            "id": token,
+            "name": name,
+            "digest": hashlib.sha256(content).hexdigest(),
+        }
         return render_template("preview.html", title="Vista previa", result=result, token=token)
     except FileError as exc:
         return _form(str(exc))
@@ -156,7 +174,9 @@ def receipt():
     if "last_import" not in session:
         abort(404)
     with get_db().cursor(row_factory=dict_row) as cursor:
-        row = cursor.execute("SELECT * FROM imports WHERE id = %s", (session["last_import"],)).fetchone()
+        row = cursor.execute(
+            "SELECT * FROM imports WHERE id = %s", (session["last_import"],)
+        ).fetchone()
     if not row:
         abort(404)
     return render_template("import_result.html", title="Importación finalizada", row=row)

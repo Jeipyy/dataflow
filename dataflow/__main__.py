@@ -10,20 +10,28 @@ from .etl.pipeline import ImportResult, process_sales_csv
 def _show(result: ImportResult) -> None:
     stats = result.metrics
     print(f"Archivo: {result.filename!r} | Recibidas: {result.total_rows}")
-    print(f"Válidas: {result.valid_rows} | Inválidas: {result.invalid_rows} | "
-          f"Duplicados: {result.duplicate_rows} | Conflictos: {result.conflict_rows}")
-    print(f"Unidades: {stats['units']} | Ingresos: {stats['revenue']} CLP | "
-          f"Ticket promedio: {stats['average_ticket']} CLP")
+    print(
+        f"Válidas: {result.valid_rows} | Inválidas: {result.invalid_rows} | "
+        f"Duplicados: {result.duplicate_rows} | Conflictos: {result.conflict_rows}"
+    )
+    print(
+        f"Unidades: {stats['units']} | Ingresos: {stats['revenue']} CLP | "
+        f"Ticket promedio: {stats['average_ticket']} CLP"
+    )
     print(f"Productos: {stats['products']} | Categorías: {stats['categories']}")
-    for key, label in [("product_units", "Más vendido (unidades)"),
-                       ("product_revenue", "Producto líder (CLP)"),
-                       ("category_revenue", "Categoría líder (CLP)")]:
+    for key, label in [
+        ("product_units", "Más vendido (unidades)"),
+        ("product_revenue", "Producto líder (CLP)"),
+        ("category_revenue", "Categoría líder (CLP)"),
+    ]:
         if stats[key]:
             name, value = stats[key][0]
             print(f"{label}: {name!r} ({value})")
     print(f"Incidencias: {len(result.errors)}")
     for problem in result.errors[:10]:
-        print(f"Registro {problem.record}, línea {problem.line}, {problem.field}: {problem.message}")
+        print(
+            f"Registro {problem.record}, línea {problem.line}, {problem.field}: {problem.message}"
+        )
     if len(result.errors) > 10:
         print("Se muestran las primeras 10 incidencias.")
 
@@ -41,10 +49,14 @@ def _save(result: ImportResult) -> int:
         print(str(exc), file=sys.stderr)
         return 4
     except psycopg.Error:
-        print("Error de PostgreSQL. Revisa la conexión, el esquema y los permisos.", file=sys.stderr)
+        print(
+            "Error de PostgreSQL. Revisa la conexión, el esquema y los permisos.", file=sys.stderr
+        )
         return 4
-    print(f"Importación {saved.import_id} | Insertadas: {saved.inserted_rows} | "
-          f"Existentes: {len(saved.existing_ids)} | Conflictos en BD: {len(saved.conflict_ids)}")
+    print(
+        f"Importación {saved.import_id} | Insertadas: {saved.inserted_rows} | "
+        f"Existentes: {len(saved.existing_ids)} | Conflictos en BD: {len(saved.conflict_ids)}"
+    )
     return 3 if saved.conflict_ids or result.errors else 0
 
 

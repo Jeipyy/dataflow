@@ -14,8 +14,11 @@ def test_reference(sales):
     assert result["product_units"][0] == ("Mouse Inalámbrico", 14)
     assert result["product_revenue"][0] == ("Monitor 24 pulgadas", 450000)
     assert dict(result["category_revenue"]) == {
-        "Monitores": 670000, "Almacenamiento": 550000, "Periféricos": 345000,
-        "Componentes": 327000, "Accesorios": 108000,
+        "Monitores": 670000,
+        "Almacenamiento": 550000,
+        "Periféricos": 345000,
+        "Componentes": 327000,
+        "Accesorios": 108000,
     }
     assert result["monthly_revenue"] == {"2026-01": 506000, "2026-02": 757000, "2026-03": 737000}
 

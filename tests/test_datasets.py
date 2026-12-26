@@ -15,5 +15,11 @@ def test_reproducible(sample, tmp_path):
 
 def test_invalid_sample(sample):
     r = process_sales_csv(sample.with_name("sales_invalid.csv"))
-    assert (r.total_rows, r.valid_rows, r.invalid_rows, r.duplicate_rows, r.conflict_rows) == (12, 3, 6, 2, 1)
+    assert (r.total_rows, r.valid_rows, r.invalid_rows, r.duplicate_rows, r.conflict_rows) == (
+        12,
+        3,
+        6,
+        2,
+        1,
+    )
     assert r.metrics["revenue"] == 113000

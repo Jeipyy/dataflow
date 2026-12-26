@@ -39,9 +39,10 @@ def preview(token):
 
     def submit(client, body):
         csrf = token(client)
-        page = client.post("/upload", data={
-            "csrf_token": csrf, "file": (io.BytesIO(body), "../ventas.csv", "text/plain")
-        })
+        page = client.post(
+            "/upload",
+            data={"csrf_token": csrf, "file": (io.BytesIO(body), "../ventas.csv", "text/plain")},
+        )
         assert page.status_code == 200
         key = re.search(r'name="preview" value="([^"]+)"', page.text)[1]
         return page, {"csrf_token": csrf, "preview": key}

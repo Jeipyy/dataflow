@@ -38,7 +38,7 @@
   <h2>Incidencias ({{ result.errors|length }})</h2>
   <p>Una fila inválida puede tener varias incidencias. La lista incluye también duplicados y conflictos.</p>
   {% if result.errors|length > 100 %}<p>Se muestran las primeras 100 incidencias.</p>{% endif %}
-  <div class="scroll" tabindex="0"><table><thead><tr><th>Registro</th><th>Línea</th><th>ID</th><th>Estado</th><th>Campo</th><th>Detalle</th></tr></thead>
+  <div class="scroll" role="region" aria-label="Incidencias" tabindex="0"><table class="issues"><thead><tr><th>Registro</th><th>Línea</th><th>ID</th><th>Estado</th><th>Campo</th><th>Detalle</th></tr></thead>
   <tbody>{% for issue in result.errors[:100] %}
   <tr><td>{{ issue.record }}</td><td>{{ issue.line }}</td><td>{{ issue.sale_id or '—' }}</td>
     <td><span class="badge {{ 'partial' if issue.code in ['duplicate','conflict'] else 'rejected' }}">{{ {'duplicate':'Duplicado','conflict':'Conflicto'}.get(issue.code,'Inválida') }}</span></td>

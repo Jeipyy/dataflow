@@ -14,19 +14,41 @@ def client(tmp_path):
 
 def test_form_and_csrf(client, sample):
     assert "multipart/form-data" in client.get("/upload").text
-    assert client.post("/upload", data={"file": (io.BytesIO(sample.read_bytes()), sample.name)}).status_code == 400
+    assert (
+        client.post(
+            "/upload", data={"file": (io.BytesIO(sample.read_bytes()), sample.name)}
+        ).status_code
+        == 400
+    )
     assert client.post("/upload/confirm").status_code == 400
     assert client.post("/upload/cancel").status_code == 400
     assert client.get("/upload/confirm").status_code == 405
     assert client.get("/upload/result").status_code == 404
 
 
-@pytest.mark.parametrize("name,content,status", [
-    ("none", None, 400), ("empty.csv", b"", 400), ("a.xls", b"x", 400),
-    ("bad.csv", b"x,x\n1,2", 400), ("bad.csv", bytes([255]), 400),
-    ("big.csv", b"a" * (MAX_BYTES + 1), 413), ("larger.csv", b"a" * (7 * 1024**2), 413),
-    ("all.csv", b"sale_id,date,product,category,quantity,unit_price\n,,,,,\n", 422),
-], ids=["missing", "empty", "extension", "duplicate", "encoding", "file-limit", "http-limit", "invalid"])
+@pytest.mark.parametrize(
+    "name,content,status",
+    [
+        ("none", None, 400),
+        ("empty.csv", b"", 400),
+        ("a.xls", b"x", 400),
+        ("bad.csv", b"x,x\n1,2", 400),
+        ("bad.csv", bytes([255]), 400),
+        ("big.csv", b"a" * (MAX_BYTES + 1), 413),
+        ("larger.csv", b"a" * (7 * 1024**2), 413),
+        ("all.csv", b"sale_id,date,product,category,quantity,unit_price\n,,,,,\n", 422),
+    ],
+    ids=[
+        "missing",
+        "empty",
+        "extension",
+        "duplicate",
+        "encoding",
+        "file-limit",
+        "http-limit",
+        "invalid",
+    ],
+)
 def test_rejected(client, tmp_path, token, name, content, status):
     data = {"csrf_token": token(client)}
     if content is not None:

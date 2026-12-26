@@ -14,3 +14,15 @@ def test_invalid_and_missing(capsys, sample, tmp_path):
     assert "Conflictos: 1" in capsys.readouterr().out
     assert main([str(tmp_path / "missing.csv")]) == 2
     assert "Error de archivo" in capsys.readouterr().err
+
+
+def test_save_connection_failure_is_private(monkeypatch, sample, capsys):
+    import psycopg
+
+    def unavailable():
+        raise psycopg.OperationalError("private diagnostic")
+
+    monkeypatch.setattr("dataflow.database.connection.connect", unavailable)
+    assert main([str(sample), "--save"]) == 4
+    error = capsys.readouterr().err
+    assert "PostgreSQL" in error and "private diagnostic" not in error

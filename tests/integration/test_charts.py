@@ -16,8 +16,9 @@ def test_filtered_chart(web_client, db, sample):
     page = web_client.get("/dashboard?start=2026-02-01&end=2026-02-28&category=Monitores")
     assert "default-src 'self'" in page.headers["Content-Security-Policy"]
     chart = series(page)
-    assert chart["groups"] == [{"label": "Monitores", "amount": "$220.000",
-                                "value": "220000", "share": "100,0 %"}]
+    assert chart["groups"] == [
+        {"label": "Monitores", "amount": "$220.000", "value": "220000", "share": "100,0 %"}
+    ]
     assert [item["label"] for item in chart["months"]] == ["Feb"]
     assert chart["months"][0]["amount"] == "$220.000"
     assert 'id="series"' not in web_client.get("/dashboard?category=Nothing").text
@@ -26,7 +27,9 @@ def test_filtered_chart(web_client, db, sample):
 def test_years_and_escape(web_client, db, sample):
     save_import(db, process_sales_csv(sample))
     label = "</script><script>alert(1)</script>"
-    db.execute("UPDATE sales SET sale_date='2025-12-01', category=%s WHERE sale_id='S001'", (label,))
+    db.execute(
+        "UPDATE sales SET sale_date='2025-12-01', category=%s WHERE sale_id='S001'", (label,)
+    )
     page = web_client.get("/dashboard")
     assert label not in page.text
     chart = series(page)

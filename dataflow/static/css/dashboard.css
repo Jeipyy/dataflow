@@ -1,6 +1,7 @@
 [hidden] {display:none}
 .filters {margin-bottom:4px}
 .filter-panel summary {display:none}
+.filter-panel summary span {display:block; margin-top:4px; color:var(--muted)}
 .category {flex:1.3; min-width:184px}
 .filters small {flex-basis:100%}
 .metrics,.visuals {display:grid; gap:var(--gap); grid-template-columns:repeat(4,minmax(0,1fr))}

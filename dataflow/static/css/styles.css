@@ -126,6 +126,12 @@ tbody tr:hover {background:color-mix(in srgb,var(--tint),transparent 50%)}
 .sales :is(td,th):nth-child(n+5),.history :is(td,th):nth-child(n+4) {text-align:right}
 .sales td:first-child {color:var(--muted)}
 .sales td:nth-child(3) {font-weight:550}
+.sales td:is(:first-child,:nth-child(3),:nth-child(4)),.history td:first-child,
+.issues td:is(:nth-child(3),:last-child) {
+  max-width:22rem; white-space:normal; overflow-wrap:anywhere;
+}
+.sales td:nth-child(3),.issues td:last-child {min-width:10rem}
+.sales td:nth-child(4) .badge {display:inline-block; max-width:100%}
 .history summary {color:var(--accent); cursor:pointer; font-weight:580; white-space:normal; min-width:144px}
 .history p {padding:8px 0}
 .history th,.history td {padding:14px 10px}

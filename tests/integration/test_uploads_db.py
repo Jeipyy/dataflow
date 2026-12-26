@@ -57,9 +57,9 @@ def test_partial_and_rejected(web_client, db, sample, preview, token):
     assert "$37.666,67" in web_client.get("/dashboard").text
     rejected = mixed.splitlines()[0] + b"\n,,,,,\n"
     csrf = token(web_client)
-    result = web_client.post("/upload", data={
-        "csrf_token": csrf, "file": (io.BytesIO(rejected), "bad.csv")
-    })
+    result = web_client.post(
+        "/upload", data={"csrf_token": csrf, "file": (io.BytesIO(rejected), "bad.csv")}
+    )
     assert result.status_code == 422
     assert web_client.post("/upload/confirm", data=form).status_code == 410
     assert len(import_history(db)) == 1

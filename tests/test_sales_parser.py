@@ -9,10 +9,18 @@ from dataflow.sales_parser import parse_sale, parse_sales
 def test_conversion(raw):
     before = deepcopy(raw)
     sales = parse_sales(raw)
-    assert sales[0] == parse_sale(raw[0]) == {
-        "sale_id": "S001", "date": date(2026, 1, 5), "product": "Mouse Inalámbrico",
-        "category": "Periféricos", "quantity": 3, "unit_price": 15000,
-    }
+    assert (
+        sales[0]
+        == parse_sale(raw[0])
+        == {
+            "sale_id": "S001",
+            "date": date(2026, 1, 5),
+            "product": "Mouse Inalámbrico",
+            "category": "Periféricos",
+            "quantity": 3,
+            "unit_price": 15000,
+        }
+    )
     assert len(sales) == 20 and sales[-1]["sale_id"] == "S020"
     assert sales[-1]["date"] == date(2026, 3, 30)
     assert (sales[-1]["date"] - sales[0]["date"]).days == 84
@@ -24,11 +32,16 @@ def test_conversion(raw):
     assert raw == before and parse_sales([]) == []
 
 
-@pytest.mark.parametrize("field,value,error", [
-    ("date", "2026-02-30", ValueError), ("quantity", "abc", ValueError),
-    ("unit_price", "x", ValueError), ("product", None, TypeError),
-    (None, ["extra"], ValueError),
-])
+@pytest.mark.parametrize(
+    "field,value,error",
+    [
+        ("date", "2026-02-30", ValueError),
+        ("quantity", "abc", ValueError),
+        ("unit_price", "x", ValueError),
+        ("product", None, TypeError),
+        (None, ["extra"], ValueError),
+    ],
+)
 def test_bad_input(raw, field, value, error):
     with pytest.raises(error):
         parse_sales([raw[0], {**raw[1], field: value}])

@@ -22,8 +22,15 @@ class Issue:
 def issue(row: SourceRow, field: str, code: str, message: str) -> Issue:
     identifier = (row.values.get("sale_id") or "").strip()
     value = row.values.get(field)
-    return Issue(row.number, row.line, identifier[:64] or None, field, code, message,
-                 value[:80] if isinstance(value, str) else None)
+    return Issue(
+        row.number,
+        row.line,
+        identifier[:64] or None,
+        field,
+        code,
+        message,
+        value[:80] if isinstance(value, str) else None,
+    )
 
 
 def _check(field: str, value: str | None) -> tuple[str, str] | None:

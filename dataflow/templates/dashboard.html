@@ -8,7 +8,11 @@
 {% block subtitle %}<p>Resumen de ventas e ingresos en pesos chilenos (CLP).</p>{% endblock %}
 {% block content %}
 <details class="filter-panel" open>
-<summary>{{ icon('filter') }} Filtros · {{ selected.category or 'Todas las categorías' }}{% if selected.start or selected.end %} · {{ selected.start or 'Inicio' }} – {{ selected.end or 'Fin' }}{% endif %}</summary>
+<summary>{{ icon('filter') }} Filtros · {{ selected.category or 'Todas las categorías' }}
+  {% if selected.start or selected.end %}
+  <span>{{ selected.start.strftime('%d/%m/%Y') if selected.start else 'Inicio' }} – {{ selected.end.strftime('%d/%m/%Y') if selected.end else 'Fin' }}</span>
+  {% endif %}
+</summary>
 <form class="controls filters">
   {% if latest %}
   <label id="period" hidden>Período
@@ -44,7 +48,7 @@
     <div class="row"><h2>Ingresos mensuales</h2><small>{{ charts.months[0].year }}{% if charts.months[-1].year != charts.months[0].year %} – {{ charts.months[-1].year }}{% endif %} · CLP</small></div>
     <div class="plot" hidden><canvas id="trend" role="img" aria-label="Evolución de ingresos. Valores en la tabla mensual."></canvas></div>
     <details open><summary>Ver datos mensuales</summary>
-      <div class="scroll" tabindex="0"><table><thead><tr><th>Mes</th><th>Ingresos</th><th>Ventas</th><th>Unidades</th><th>Ticket medio</th></tr></thead><tbody>
+      <div class="scroll" role="region" aria-label="Datos mensuales" tabindex="0"><table><thead><tr><th>Mes</th><th>Ingresos</th><th>Ventas</th><th>Unidades</th><th>Ticket medio</th></tr></thead><tbody>
       {% for m in charts.months %}<tr><td>{{ m.month }}</td><td>{{ m.amount }}</td><td>{{ m.sales }}</td><td>{{ m.units }}</td><td>{{ m.ticket }}</td></tr>{% endfor %}
       </tbody></table></div>
     </details>

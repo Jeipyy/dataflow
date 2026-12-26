@@ -39,9 +39,9 @@ def test_history(db, web_client, sample):
 
 
 def test_sort_and_download_links(web_client, db, sample):
+    import re
     from html import unescape
     from urllib.parse import parse_qs, urlsplit
-    import re
 
     save_import(db, process_sales_csv(sample))
     page = web_client.get("/sales?q=monitor&category=Monitores&sort=amount_desc&size=10")
@@ -52,3 +52,8 @@ def test_sort_and_download_links(web_client, db, sample):
     assert all(q["q"] == ["monitor"] and q["category"] == ["Monitores"] for q in queries)
     export = next(link for link in links if link.path == "/sales/export.csv")
     assert web_client.get(export.geturl()).status_code == 200
+
+
+def test_invalid_history_pagination(web_client):
+    for query in ("size=11", "page=0", "page=999999999"):
+        assert web_client.get("/imports?" + query).status_code == 400
