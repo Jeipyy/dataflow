@@ -1,46 +1,96 @@
 {% extends "base.html" %}
-{% macro ranking(title, items, money=true) %}
-<section class="card">
-  <h2>{{ title }}</h2>
-  {% for label, value in items %}
-  <div class="pair"><span>{{ label }}</span><strong>{{ value|clp if money else value }}</strong></div>
-  {% endfor %}
-</section>
-{% endmacro %}
-{% block action %}<a class="button" href="/upload">+ Importar CSV</a>{% endblock %}
+{% block assets %}
+<link rel="stylesheet" href="/static/css/dashboard.css">
+<script defer src="/static/vendor/chart.js"></script>
+<script defer src="/static/js/dashboard.js"></script>
+{% endblock %}
+{% block action %}<a class="button" href="/upload">{{ icon('upload') }}Importar CSV</a>{% endblock %}
+{% block subtitle %}<p>Resumen de ventas e ingresos en pesos chilenos (CLP).</p>{% endblock %}
 {% block content %}
-<form class="card controls">{% include "_filters.html" %}</form>
+<form class="controls filters">
+  {% if latest %}
+  <label id="period" hidden>Período
+    <select data-latest="{{ latest }}" title="Los períodos terminan en la última venta disponible, {{ latest.strftime('%d/%m/%Y') }}">
+      <option value="all">Todo el período</option>
+      <option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option>
+      <option value="year">Año {{ latest.year }}</option>
+      <option value="custom" {% if selected.start or selected.end %}selected{% endif %}>Personalizado</option>
+    </select>
+  </label>
+  {% endif %}
+  {% include "_filters.html" %}
+  <small id="anchor" hidden>Períodos calculados hasta la última venta disponible ({{ latest }}). Pulsa Aplicar filtros para actualizar.</small>
+</form>
 {% if stats.sales %}
-<div class="grid totals">
-  {% for name, value in [('Ingresos',stats.revenue|clp),('Ventas',stats.sales),('Unidades', stats.units),('Ticket promedio',stats.average_ticket|clp),('Productos',stats.products),('Categorías',stats.categories)] %}
-  <div class="card stat">{{ name }}<strong>{{ value }}</strong></div>
+<script type="application/json" id="series">{{ charts|tojson }}</script>
+<div class="metrics">
+  {% for name, value, symbol in [('Ingresos totales',stats.revenue|clp,'money'),('Ventas registradas',stats.sales,'sales'),('Unidades vendidas',stats.units,'box'),('Ticket promedio',stats.average_ticket|clp,'ticket')] %}
+  <div class="card metric">
+    <div><span>{{ icon(symbol) }}</span>{{ name }}</div>
+    <strong>{{ value }}</strong>
+    {% if sparks[loop.index0] %}
+    <svg viewBox="0 0 90 32" aria-hidden="true" class="spark" preserveAspectRatio="none">
+      <polyline points="{{ sparks[loop.index0] }}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+    </svg>
+    {% endif %}
+  </div>
   {% endfor %}
 </div>
-<div class="grid">
-<section class="card"><h2>Ingresos mensuales</h2>
-  {% for month, amount in months.items() %}
-  <div class="pair"><span>{{ month }}</span><strong>{{ amount|clp }}</strong></div>
-  <meter aria-label="Ingresos de {{ month }}" min="0" max="{{ months.values()|max }}" value="{{ amount }}"></meter>
-  {% endfor %}
-</section>
-<div class="stack">
-{{ ranking("Ingresos por categoría", groups) }}
-<section class="card"><h2>Líderes del período</h2>
-{% for label, row, money in [("Unidades vendidas", units[0], false),("Ingresos por producto", products[0], true),("Ingresos por categoría", groups[0], true)] %}
-<div class="leader"><small>{{ label }}</small><div class="pair"><span>{{ row[0] }}</span><strong>{{ row[1]|clp if money else row[1] }}</strong></div></div>
-{% endfor %}
-</section></div>
-{{ ranking("Más vendidos · unidades", units, false) }}
-{{ ranking("Productos por ingresos", products) }}
+<div class="visuals">
+  <section class="card trend">
+    <div class="row"><h2>Ingresos mensuales</h2><small>{{ charts.months[0].year }}{% if charts.months[-1].year != charts.months[0].year %} – {{ charts.months[-1].year }}{% endif %} · CLP</small></div>
+    <div class="plot" hidden><canvas id="trend" role="img" aria-label="Evolución de ingresos. Valores en la tabla mensual."></canvas></div>
+    <details open><summary>Ver datos mensuales</summary>
+      <div class="scroll" tabindex="0"><table><thead><tr><th>Mes</th><th>Ingresos</th><th>Ventas</th><th>Unidades</th><th>Ticket medio</th></tr></thead><tbody>
+      {% for m in charts.months %}<tr><td>{{ m.month }}</td><td>{{ m.amount }}</td><td>{{ m.sales }}</td><td>{{ m.units }}</td><td>{{ m.ticket }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </details>
+  </section>
+  <section class="card distribution">
+    <div class="row"><h2>Ingresos por categoría</h2><small>{{ stats.categories }} en total</small></div>
+    <div class="ring" hidden>
+      <canvas id="ring" role="img" aria-label="Distribución de las categorías de la lista"></canvas>
+      {% if stats.revenue < 1000000000 %}<div><small>Total</small><b>{{ stats.revenue|clp }}</b></div>{% else %}<div><small>Categorías</small><b>{{ stats.categories }}</b></div>{% endif %}
+    </div>
+    <ul class="legend">
+      {% for item in charts.groups %}
+      <li><span>{{ item.label }}</span><b>{{ item.amount }}</b><small>{{ item.share }}</small></li>
+      {% endfor %}
+    </ul>
+  </section>
 </div>
-{% else %}
-<section class="card">
-{% if categories %}No hay ventas para los filtros seleccionados.{% else %}Todavía no hay ventas almacenadas.{% endif %}
-</section>
+<div class="grid rankings">
+  <section class="card">
+    <div class="row"><h2>Productos más vendidos</h2><small>Unidades</small></div>
+    {% for name, count in units[:5] %}
+    <div class="row"><span>{{ name }}</span><b>{{ count }}</b></div>
+    <progress aria-label="{{ name }}" max="{{ units[0][1] }}" value="{{ count }}"></progress>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <div class="row"><h2>Productos por ingresos</h2><small>{{ stats.products }} en total</small></div>
+    <ol>{% for name, amount in products[:5] %}<li><span>{{ name }}</span><b>{{ amount|clp }}</b></li>{% endfor %}</ol>
+  </section>
+</div>
+{% if products|length > 5 %}
+<details class="card"><summary>Ver ambos rankings completos (hasta 10 productos)</summary>
+  <div class="grid">
+  {% for items, name in [(units,'Unidades'),(products,'Ingresos')] %}
+  <div><h2>{{ name }}</h2>{% for label, value in items %}<div class="row">{{ label }}<b>{{ value|clp if name == 'Ingresos' else value }}</b></div>{% endfor %}</div>
+  {% endfor %}
+  </div>
+</details>
 {% endif %}
-<section class="card"><h2>Últimas importaciones · todos los archivos</h2>
-{% for row in recent %}
-<div class="pair"><span>{{ row.filename }}</span><span>{{ row.imported_at.strftime('%d/%m/%Y') }} · {{ row.inserted_rows }} insertadas</span></div>
-{% else %}Sin importaciones.{% endfor %}
+{% elif categories %}
+{{ empty('No hay ventas para estos filtros', 'Amplía el intervalo de fechas o cambia la categoría.', '/dashboard', 'Limpiar filtros','chart') }}
+{% else %}
+{{ empty('Todavía no hay ventas', 'Importa tu primer archivo para consultar los indicadores.', '/upload','Importar CSV','chart') }}
+{% endif %}
+<section class="card stack">
+  <div class="row"><h2>Últimas importaciones</h2><a href="/imports">Ver historial {{ icon('arrow') }}</a></div>
+  {% for row in recent %}
+  <div class="row"><span>{{ icon('file') }} {{ row.filename }}</span><p>{{ row.imported_at.strftime('%d/%m/%Y') }} · {{ row.inserted_rows }} insertadas</p></div>
+  {% else %}<p>Sin importaciones.</p>{% endfor %}
+  <small>Todos los archivos, independientemente de los filtros de ventas.</small>
 </section>
 {% endblock %}

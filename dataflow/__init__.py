@@ -18,6 +18,16 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
     CSRFProtect(app)
+
+    @app.after_request
+    def security_headers(response):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; base-uri 'none'; "
+            "frame-ancestors 'none'; form-action 'self'"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
     app.teardown_appcontext(close_db)
     app.add_template_filter(clp)
     app.register_blueprint(pages)

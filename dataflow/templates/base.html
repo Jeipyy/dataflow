@@ -1,24 +1,42 @@
+{% from "_ui.html" import icon, empty, alert %}
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}">
+  <link rel="icon" href="/static/mark.svg">
   <title>{{ title }} · DataFlow</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="/static/js/theme.js"></script>
+  <link rel="preload" href="/static/vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script defer src="/static/js/navigation.js"></script>
+  {% block assets %}{% endblock %}
 </head>
 <body>
-<header><div class="wrap top">
-  <a class="brand" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#48dfc4" d="M1 11h7v19H1zm11-9h7v28h-7zm11 6h7v15h-7z"/></svg>DataFlow</a>
+<a class="skip" href="#content">Saltar al contenido</a>
+{% macro brand() %}<a class="brand" href="/"><img src="/static/mark.svg" width="34" height="34" alt="">DataFlow</a>{% endmacro %}
+<header class="mobile">{{ brand() }}<button id="open" aria-expanded="false" aria-controls="side" aria-label="Abrir menú">{{ icon('menu') }}</button></header>
+<div class="shade"></div>
+<aside id="side" aria-label="Navegación">
+  <div class="row">{{ brand() }}<button id="close" aria-label="Cerrar menú">{{ icon('close') }}</button></div>
   <nav aria-label="Principal">
-  {% for path, label in [('/dashboard','Dashboard'),('/upload','Importar CSV'),('/sales','Ventas'),('/imports','Importaciones'),('/about','Acerca de')] %}
-    <a href="{{ path }}" {% if request.path.startswith(path) %}aria-current="page"{% endif %}>{{ label }}</a>
+  <small>Espacio de trabajo</small>
+  {% for path, label, symbol in [('/dashboard','Dashboard','dashboard'),('/upload','Importar CSV','upload'),('/sales','Ventas','sales'),('/imports','Historial','history'),('/about','Acerca de','info')] %}
+    {% if loop.last %}<small>Proyecto</small>{% endif %}
+    <a href="{{ path }}" {% if request.path.startswith(path) %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ label }}</a>
   {% endfor %}
   </nav>
-</div></header>
-<main class="wrap">
-  <div class="heading"><h1>{{ title }}</h1>{% block action %}{% endblock %}</div>
-  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  <div class="theme" role="group" aria-label="Tema">
+    <button data-mode="light">{{ icon('sun') }}Claro</button>
+    <button data-mode="dark">{{ icon('moon') }}Oscuro</button>
+  </div>
+</aside>
+<main id="content" tabindex="-1">
+  <div class="heading row">
+    <div><h1>{{ title }}</h1>{% block subtitle %}{% endblock %}</div>
+    {% block action %}{% endblock %}
+  </div>
+  {% for message in get_flashed_messages() %}{{ alert(message) }}{% endfor %}
   {% block content %}{% endblock %}
 </main>
 </body>

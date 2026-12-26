@@ -73,11 +73,16 @@ def category_revenue(conn: Connection, filters=Filters()) -> list[tuple]:
     """, filters.params()).fetchall()
 
 
-def monthly_revenue(conn: Connection, filters=Filters()) -> dict:
-    return dict(conn.execute(SELECTED + """
-        SELECT to_char(sale_date, 'YYYY-MM') AS month, sum(quantity::numeric * unit_price)
+def monthly_metrics(conn: Connection, filters=Filters()) -> list[tuple]:
+    return conn.execute(SELECTED + """
+        SELECT to_char(sale_date, 'YYYY-MM') AS month, sum(quantity::numeric * unit_price),
+               count(*), sum(quantity::numeric), round(avg(quantity::numeric * unit_price), 2)
         FROM selected GROUP BY month ORDER BY month
-    """, filters.params()).fetchall())
+    """, filters.params()).fetchall()
+
+
+def monthly_revenue(conn: Connection, filters=Filters()) -> dict:
+    return {row[0]: row[1] for row in monthly_metrics(conn, filters)}
 
 
 def sales_between(conn: Connection, start: date, end: date) -> list[dict]:
