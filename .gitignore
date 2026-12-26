@@ -33,3 +33,6 @@ Desktop.ini
 # Datos de usuarios
 /data/uploads/
 /data/private/
+
+# Sitio estático generado
+/dist/
