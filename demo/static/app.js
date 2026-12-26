@@ -20,8 +20,9 @@ function renderHistory(history) {
 
 function start(examples) {
   const state = createSession(examples.demo);
+  const overview = dashboard(state);
   const pages = new Map([
-    ['dashboard', dashboard(state)],
+    ['dashboard', overview.show],
     ['upload', imports(state, examples)],
     ['sales', explorer(state)],
     ['imports', () => renderHistory(state.history)],
@@ -31,6 +32,7 @@ function start(examples) {
   function navigate(event) {
     const hash = location.hash.slice(1);
     const current = pages.has(hash) ? hash : 'dashboard';
+    if (current !== 'dashboard') overview.leave();
     document.querySelectorAll('[data-page]').forEach(page => {
       page.hidden = page.dataset.page !== current;
     });

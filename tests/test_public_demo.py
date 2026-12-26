@@ -39,6 +39,7 @@ def test_public_files(site):
         "static/js/theme.js",
         "static/js/navigation.js",
         "static/js/charts.js",
+        "static/js/metrics.js",
         "static/css/styles.css",
         "static/css/dashboard.css",
         "static/demo.css",

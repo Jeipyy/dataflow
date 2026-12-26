@@ -23,7 +23,9 @@
   }
 }
 .metric div {display:flex; align-items:center; gap:10px; font-size:var(--sm); font-weight:550; color:var(--muted)}
-.metric span {padding:6px; border-radius:9px; color:var(--color); background:color-mix(in srgb,currentColor 12%,var(--surface)); display:flex}
+.metric div span {padding:6px; border-radius:9px; color:var(--color); background:color-mix(in srgb,currentColor 12%,var(--surface)); display:flex}
+.metric-reading {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap}
+.metric strong {font-variant-numeric:tabular-nums}
 .metric strong {font-weight:690; font-size:clamp(19px,12cqw,30px); display:inline-block; margin-top:10px; letter-spacing:-.045em; line-height:1.25; max-width:100%}
 .spark {width:31%; height:26px; float:right; margin-top:14px; color:var(--color)}
 .metric:first-child .spark {display:none}
@@ -76,7 +78,7 @@ ol li:first-child::before {background:var(--tint); color:var(--accent)}
   .filters small {order:3}
   .plot {height:212px}
   .metric {padding:12px}
-  .metric span {padding:3px}
+  .metric div span {padding:3px}
   .metric div {font-size:11.5px; letter-spacing:-.25px}
   .metric strong {font-size:clamp(16px,14cqw,24px)}
   .legend li {font-size:12px; gap:5px}

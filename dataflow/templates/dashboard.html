@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="/static/css/dashboard.css">
 <script defer src="/static/vendor/chart.js"></script>
 <script defer src="/static/js/charts.js"></script>
-<script defer src="/static/js/dashboard.js"></script>
+<script type="module" src="/static/js/dashboard.js"></script>
 {% endblock %}
 {% block action %}<a class="button" href="/upload">{{ icon('upload') }}Importar CSV</a>{% endblock %}
 {% block subtitle %}<p>Resumen de ventas e ingresos en pesos chilenos (CLP).</p>{% endblock %}
@@ -31,7 +31,7 @@
 </details>
 {% if stats.sales %}
 <script type="application/json" id="series">{{ charts|tojson }}</script>
-<div class="metrics">
+<div class="metrics" data-values="{{ stats.revenue }} {{ stats.sales }} {{ stats.units }} {{ (stats.average_ticket * 100)|int }}">
   {% for name, value, symbol in [('Ingresos totales',stats.revenue|clp,'money'),('Ventas registradas',stats.sales,'sales'),('Unidades vendidas',stats.units,'box'),('Ticket promedio',stats.average_ticket|clp,'ticket')] %}
   <div class="card metric">
     <div><span>{{ icon(symbol) }}</span>{{ name }}</div>

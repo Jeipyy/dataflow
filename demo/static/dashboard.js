@@ -1,4 +1,5 @@
-import {clp, dateLabel, number, periodStart, selectSales, summarize} from './analytics.js';
+import {clp, dateLabel, number, periodStart, selectSales, summarize, ticketCents} from './analytics.js';
+import {metricCards} from './js/metrics.js';
 import {$, categories, element, invalidRange, liveForm, row} from './ui.js';
 
 function spark(line, values) {
@@ -15,12 +16,11 @@ function ranking([name, value], tag = 'div') {
   return item;
 }
 
-function renderStats(stats) {
-  const {months, groups, revenue, units, sales, average, income, volume} = stats;
-  const totals = [clp(revenue), number(sales), number(units), average];
+function renderStats(stats, cards) {
+  const {months, groups, revenue, units, sales, income, volume} = stats;
+  cards.update([revenue, BigInt(sales), BigInt(units), ticketCents(revenue, sales)]);
   const series = [m => Number(m.value), m => m.sales, m => m.units, m => Number(m.value) / m.sales];
   document.querySelectorAll('.metric').forEach((card, i) => {
-    card.querySelector('strong').textContent = totals[i];
     spark(card.querySelector('polyline'), months.map(series[i]));
   });
   $('.trend small').textContent = [...new Set(months.map(m => m.year))].join(' – ') + ' · CLP';
@@ -50,6 +50,7 @@ function renderStats(stats) {
 
 export function dashboard(state) {
   const form = $('#overview');
+  const cards = metricCards($('.metrics'));
   const {period, start, end} = form.elements;
   const mobile = matchMedia('(max-width: 760px)');
   const adapt = () => { $('.filter-panel').open = !mobile.matches; };
@@ -73,12 +74,13 @@ export function dashboard(state) {
     const rows = invalid ? [] : selectSales(state.rows, filters);
     $('#no-sales').hidden = invalid || rows.length > 0;
     $('#results').hidden = !rows.length;
-    if (rows.length) renderStats(summarize(rows));
+    if (rows.length) renderStats(summarize(rows), cards);
+    else cards.finish();
   }
   for (const field of [start, end]) field.addEventListener('input', () => { period.value = 'custom'; });
   liveForm(form, render);
   document.addEventListener('themechange', () => {
     if (form.closest('[data-page]').hidden === false) render();
   });
-  return () => { categories(form, state.rows); render(); };
+  return {show() { categories(form, state.rows); render(); }, leave:cards.finish};
 }
