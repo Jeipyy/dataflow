@@ -8,6 +8,7 @@ from ..database import queries
 from ..database.repository import import_history
 from . import get_db
 from .errors import error_page
+from .export import download
 from .filters import filters
 
 browse = Blueprint("browse", __name__)
@@ -35,14 +36,28 @@ def _links(page, size, total):
     }
 
 
+def _sort():
+    sort = request.args.get("sort", "date_desc")
+    if sort not in queries.SORTS:
+        raise ValueError("Orden incorrecto.")
+    return sort
+
+
+@browse.get("/sales/export.csv")
+def export_sales():
+    try:
+        selected, sort = filters(search=True), _sort()
+    except ValueError as exc:
+        return error_page(400, str(exc))
+    return download(get_db(), selected, sort)
+
+
 @browse.get("/sales")
 def sales():
     try:
         selected = filters(search=True)
         page, size = _pagination()
-        sort = request.args.get("sort", "date_desc")
-        if sort not in queries.SORTS:
-            raise ValueError("Orden incorrecto.")
+        sort = _sort()
     except ValueError as exc:
         return error_page(400, str(exc))
     conn = get_db()

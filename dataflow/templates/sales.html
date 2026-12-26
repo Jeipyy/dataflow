@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block action %}<a class="button" href="{{ url_for('browse.export_sales', start=selected.start, end=selected.end, category=selected.category, q=selected.term, sort=sort) }}">Exportar CSV</a>{% endblock %}
 {% block content %}
 <form class="card controls">
 <label>Producto o ID<input type="search" name="q" placeholder="Buscar ventas" maxlength="200" value="{{ selected.term }}"></label>

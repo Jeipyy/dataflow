@@ -41,3 +41,14 @@ La respuesta 400 indica un problema de formulario, CSRF, filtro o archivo. La 41
 ## Alcance operativo
 
 Solo para uso local bajo una cuenta de confianza, sin autenticación ni separación por usuarios de los datos persistentes. No habilites depuración ni expongas el servidor de desarrollo a redes externas. No hay migraciones nuevas. Las pruebas usan servidores temporales exclusivos. Para más detalles consulta [PostgreSQL](database.md).
+
+## Descarga de ventas
+
+`GET /sales/export.csv` aplica los filtros y el orden de Ventas a todas las páginas.
+El cursor del servidor lee lotes de 500 filas. El archivo temporal pasa a disco
+al superar 1 MiB y se cierra al terminar la respuesta. UTF-8, comas, CRLF,
+seis columnas del contrato original entre comillas dobles y fechas ISO.
+Para evitar fórmulas, solo en la descarga se antepone un apóstrofo a ID,
+producto o categoría si comienzan con signos de fórmula (=, +, -, @ o sus
+variantes de ancho completo), caracteres de control o de formato, incluso
+tras espacios. Si se reimporta el CSV, ese apóstrofo forma parte del texto.
