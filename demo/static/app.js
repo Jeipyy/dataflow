@@ -28,7 +28,7 @@ function start(examples) {
     ['about', () => {}]
   ]);
 
-  function navigate() {
+  function navigate(event) {
     const hash = location.hash.slice(1);
     const current = pages.has(hash) ? hash : 'dashboard';
     document.querySelectorAll('[data-page]').forEach(page => {
@@ -42,7 +42,7 @@ function start(examples) {
     if (current === 'dashboard') renderHistory(state.history);
     pages.get(current)();
     window.scrollTo(0, 0);
-    $('#content').focus({preventScroll:true});
+    if (event) $('#content').focus({preventScroll:true});
   }
   $('.skip').addEventListener('click', event => {
     event.preventDefault();
@@ -60,6 +60,7 @@ function start(examples) {
 }
 
 async function load() {
+  $('#loading').hidden = false;
   try {
     const response = await fetch('examples.json');
     if (!response.ok) throw Error('Datos no disponibles');

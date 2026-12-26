@@ -10,12 +10,12 @@
 <p id="search-error" class="notice warning" role="alert" hidden></p>
 <section class="card stack" id="matches">
   <div class="row">
-    <h2>Ventas registradas <span class="badge neutral"></span></h2>
+    <h2 aria-live="polite" aria-atomic="true">Ventas registradas <span class="badge neutral"></span></h2>
     <small>La descarga incluye todas las coincidencias.</small>
   </div>
   {{ sales_table('Ventas registradas') }}
 </section>
-<section class="card empty" id="no-matches" hidden>
+<section class="card empty" id="no-matches" role="status" hidden>
   {{ icon('sales') }}<h2>No hay coincidencias</h2>
   <p>Prueba con otro producto o amplía el rango de fechas.</p>
   <button type="reset" form="search">Ver todas las ventas</button>

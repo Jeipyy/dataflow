@@ -11,6 +11,12 @@ button:disabled {opacity:.55; cursor:default}
 .about p {max-width:75ch}
 .history td:first-child {min-width:8rem}
 .scroll {overscroll-behavior-x:contain}
+.sales td:first-child,.issues td:nth-child(2) {min-width:5rem; white-space:nowrap}
+.sales td:nth-child(4) {min-width:10rem}
+.history td:nth-child(2) {min-width:11rem}
+.scroll:focus-visible {outline-offset:1px}
+aside nav a {padding-inline:10px; gap:9px; font-size:13px}
+.legend {max-height:none}
 .examples,#counts {display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr))}
 .examples button {justify-content:flex-start; text-align:left; gap:12px; padding:16px}
 .examples .icon {width:24px; height:24px; color:var(--accent)}
@@ -24,6 +30,7 @@ dd {font-weight:650; font-size:18px; margin:4px 0 0}
 .issues td:last-child {min-width:15rem}
 @media(max-width:1100px) {
   #counts {grid-template-columns:repeat(3,1fr)}
+  .filters .category {min-width:184px}
 }
 @media(max-width:760px) {
   #counts {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -36,4 +43,10 @@ dd {font-weight:650; font-size:18px; margin:4px 0 0}
 @media(max-width:760px) {
   .heading p {display:block; font-size:var(--xs)}
   .filters button {flex-basis:100%}
+  .filters select,.explorer select {font-size:16px}
+  .scroll th,.scroll td {padding:12px 10px}
+  .sales td:nth-child(3) {min-width:9rem}
+  .pager button {min-width:6rem}
+  #receipt .actions {justify-content:space-between; flex:1 1 100%}
+  #receipt a {padding-block:8px}
 }
