@@ -28,7 +28,9 @@ La aplicación es un monolito modular. La terminal y Flask comparten la misma fu
 | GET /about y /sample | Guía de formato y descarga del CSV de referencia. |
 | GET /health | Estado del proceso Flask. No abre una conexión ni comprueba PostgreSQL. |
 
-Los filtros de fecha son inclusivos. Las consultas de cada pantalla se ejecutan bajo una instantánea de lectura repetible. Los filtros usan parámetros SQL y el orden se elige de una lista cerrada. El dashboard entrega series de meses y categorías a Jinja, listas para una futura presentación gráfica. Los ingresos y promedios se calculan en PostgreSQL con tipos numéricos.
+Los filtros de fecha son inclusivos. Las consultas de cada pantalla de análisis se ejecutan bajo una instantánea de lectura repetible. Los filtros usan parámetros SQL y el orden se elige de una lista cerrada. PostgreSQL calcula ingresos y promedios con tipos numéricos. Jinja serializa las series con `tojson`. Chart.js solo convierte a números los valores que necesita para dibujar. Los importes exactos se envían como texto. Los meses sin ventas se omiten.
+
+Los recursos estáticos residen en el mismo origen. La política CSP limita scripts, fuentes y estilos a ese origen y bloquea objetos, marcos externos sobre la aplicación y cambios de URL base. La navegación y los formularios se generan en el servidor. Los controles de tema y los gráficos se activan con JavaScript.
 
 ## Ciclo de una carga
 

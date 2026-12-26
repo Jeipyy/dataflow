@@ -1,8 +1,31 @@
-# DataFlow
+# <img src="dataflow/static/mark.svg" alt="" width="32"> DataFlow
 
-Procesamiento de ventas en pesos chilenos (CLP) desde archivos CSV. DataFlow detecta problemas de formato, separa ventas repetidas y calcula indicadores sobre las filas aceptadas. Puede guardar las ventas en PostgreSQL bajo petición.
+DataFlow convierte archivos CSV de ventas en un dashboard de ingresos en pesos chilenos. Permite revisar errores antes de guardar, separar duplicados y explorar los resultados en PostgreSQL.
 
-La aplicación web local permite revisar un CSV antes de confirmar, consultar indicadores filtrados, buscar ventas y revisar importaciones. La terminal funciona sin servidor. La base de datos es necesaria para las pantallas de consulta y para guardar.
+![Dashboard de la demo con 1.000 ventas, 2.350 unidades y $106.510.000 de ingresos](docs/screenshots/dashboard-light.png)
+
+[Demostración local](#demostración-web-aislada) · [Arquitectura](docs/architecture.md) · [PostgreSQL](docs/database.md) · [Guía de aprendizaje](docs/learning_guide.md)
+
+## Funcionalidades
+
+- **Analizar** los ingresos mensuales, la participación de cada categoría y los productos líderes por unidades e ingresos. Las fechas son inclusivas. Los últimos 30 y 90 días y el año de referencia terminan en la última venta de toda la base.
+- **Importar** un CSV por selección o arrastre, revisar las filas válidas y sus incidencias y confirmar una sola vez. El historial conserva los totales de cada lote.
+- **Explorar** por producto, ID, período y categoría. Ordenar por fecha o importe y descargar todas las páginas filtradas. Consulta el [formato de exportación segura](docs/architecture.md#descarga-de-ventas) antes de reimportar.
+- **Procesar desde la terminal** sin iniciar Flask ni conectarse a PostgreSQL, salvo al solicitar persistencia.
+
+## Galería
+
+| Tema oscuro | Vista previa con incidencias |
+|---|---|
+| [![Dashboard oscuro](docs/screenshots/dashboard-dark.png)](docs/screenshots/dashboard-dark.png) | [![Validación de un CSV mixto](docs/screenshots/import-preview.png)](docs/screenshots/import-preview.png) |
+
+[Vista móvil](docs/screenshots/mobile-dashboard.png) · [Importar CSV](docs/screenshots/upload.png) · [Explorar ventas](docs/screenshots/sales.png) · [Historial](docs/screenshots/imports.png)
+
+Las capturas proceden de la demo con datos ficticios. El historial muestra también las dos cargas de ejemplo realizadas después de abrir el dashboard.
+
+## Tecnologías
+
+Python, Flask, Jinja, Flask-WTF, Pandas, Psycopg 3, PostgreSQL y Pytest. La interfaz usa CSS, JavaScript y SVG propios. Los gráficos utilizan [Chart.js 4.5.1, licencia MIT](dataflow/static/vendor/chart-LICENSE.md) y la tipografía es [Inter variable, licencia SIL OFL 1.1](dataflow/static/vendor/inter-LICENSE.txt), distribuida por `@fontsource-variable/inter` 5.2.8. Ambos recursos se sirven localmente, sin CDN ni compilación de frontend.
 
 ## Instalación
 
@@ -24,7 +47,7 @@ source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 ```
 
-Para ejecutar sin las herramientas de prueba, instala `requirements.txt`. El proyecto utiliza Python, Pandas, Flask, Jinja, Flask-WTF, Psycopg 3, PostgreSQL y Pytest.
+Para ejecutar sin las herramientas de prueba, instala `requirements.txt`.
 
 ## Demostración web aislada
 
@@ -56,7 +79,7 @@ Visita [el dashboard](http://127.0.0.1:5000/dashboard). Si falta PostgreSQL, las
 | `DATAFLOW_UPLOAD_DIR` | Directorio privado dedicado fuera de los archivos públicos. Predeterminado en el área temporal del sistema. |
 | `UPLOAD_TTL` | Vida de la vista previa en segundos, 1800 por defecto. Limpieza al acceder a las rutas de carga. |
 
-La vista previa conserva el archivo en el servidor y solo acepta una confirmación. Los importes del archivo pueden diferir de lo insertado si ya existen ventas. No hay autenticación, gráficos avanzados ni despliegue público. Usa exclusivamente en localhost. [Arquitectura, rutas y límites](docs/architecture.md).
+La vista previa conserva el archivo en el servidor y solo acepta una confirmación. Los importes del archivo pueden diferir de lo insertado si ya existen ventas. No hay autenticación ni despliegue público. Usa exclusivamente en localhost. [Arquitectura, rutas y límites](docs/architecture.md).
 
 ## Procesar ventas
 
