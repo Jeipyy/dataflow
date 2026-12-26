@@ -4,6 +4,10 @@
 .empty button {margin:auto}
 .ring b {overflow-wrap:anywhere}
 #volume {margin-top:12px}
+@media(prefers-reduced-motion:no-preference) {
+  .rankings li {animation:rank-update var(--motion-normal) var(--ease-out)}
+}
+@keyframes rank-update {from {opacity:.65; transform:translateY(3px)}}
 .explorer button {grid-column:span 2}
 .pager {margin-top:12px}
 .sales td:last-child {font-weight:620}

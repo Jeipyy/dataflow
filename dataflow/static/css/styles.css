@@ -145,7 +145,7 @@ tbody tr:hover {background:color-mix(in srgb,var(--tint),transparent 50%)}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {
-    transition-duration:0s !important; transition-delay:0s !important; animation:none !important;
+    transition:none !important; animation:none !important;
   }
 }
 

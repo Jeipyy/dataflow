@@ -48,6 +48,22 @@ progress {display:block; width:100%; height:7px; appearance:none; border:0; bord
 progress::-webkit-progress-bar {background:var(--bg); border-radius:6px}
 progress::-webkit-progress-value {background:var(--chart); border-radius:6px}
 progress::-moz-progress-bar {background:var(--chart); border-radius:6px}
+@media(forced-colors:none) {
+  .bar-track {position:relative; background:var(--bg); border-radius:6px}
+  .bar-track progress {opacity:0}
+  .bar-track::after {
+    content:''; position:absolute; inset:0; background:var(--chart); border-radius:inherit;
+    transform-origin:left; transform:scaleX(var(--share));
+    transition:transform 440ms var(--ease-out) calc(var(--index) * 32ms);
+  }
+  @starting-style {
+    .bar-track::after {transform:scaleX(0)}
+  }
+}
+@media(hover:hover) and (pointer:fine) {
+  .rankings li {transition:background-color var(--feedback),color var(--feedback)}
+  .rankings li:hover {background-color:var(--bg); color:var(--accent)}
+}
 ol {counter-reset:rank; margin-top:6px}
 ol li {grid-template-columns:auto 1fr auto; padding:10px 0; border-bottom:1px solid var(--line)}
 ol li:last-child {border:0}

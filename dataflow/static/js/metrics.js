@@ -45,6 +45,21 @@ export function counter(paint, clock = window) {
   return {update, finish};
 }
 
+// The native progress element keeps its value for assistive technology and forced colors.
+function updateBars() {
+  document.querySelectorAll('.rankings progress').forEach((bar, i) => {
+    let track = bar.parentElement;
+    if (!track.classList.contains('bar-track')) {
+      track = document.createElement('div');
+      track.className = 'bar-track';
+      track.style.setProperty('--index', i);
+      bar.before(track);
+      track.append(bar);
+    }
+    track.style.setProperty('--share', bar.position);
+  });
+}
+
 export function metricCards(container) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const style = getComputedStyle(document.documentElement);
@@ -58,17 +73,31 @@ export function metricCards(container) {
     return reading;
   });
   let initial = true;
+  let entrance = [];
+  function enter() {
+    if (reduced.matches || !container.animate) return;
+    const groups = [...container.children, document.querySelector('.visuals'), document.querySelector('.rankings')];
+    entrance = groups.map((item, i) => item.animate(
+      [{opacity:.6, transform:'translateY(8px)'}, {opacity:1, transform:'translateY(0)'}],
+      {duration:duration('slow'), delay:i * 44, fill:'backwards', easing:style.getPropertyValue('--ease-out')}
+    ));
+  }
   const animation = counter(values => {
     labels(values).forEach((text, i) => {
       if (fields[i].textContent !== text) fields[i].textContent = text;
     });
   });
-  reduced.addEventListener('change', () => {
-    if (reduced.matches) animation.finish();
-  });
+  function finish() {
+    animation.finish();
+    entrance.forEach(effect => effect.cancel());
+    entrance = [];
+  }
+  reduced.addEventListener('change', () => { if (reduced.matches) finish(); });
   return {
-    finish:animation.finish,
+    finish,
     update(values) {
+      updateBars();
+      if (initial) enter();
       labels(values).forEach((text, i) => {
         if (readings[i].textContent !== text) readings[i].textContent = text;
       });

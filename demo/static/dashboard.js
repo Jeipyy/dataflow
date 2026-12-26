@@ -18,7 +18,6 @@ function ranking([name, value], tag = 'div') {
 
 function renderStats(stats, cards) {
   const {months, groups, revenue, units, sales, income, volume} = stats;
-  cards.update([revenue, BigInt(sales), BigInt(units), ticketCents(revenue, sales)]);
   const series = [m => Number(m.value), m => m.sales, m => m.units, m => Number(m.value) / m.sales];
   document.querySelectorAll('.metric').forEach((card, i) => {
     spark(card.querySelector('polyline'), months.map(series[i]));
@@ -33,15 +32,27 @@ function renderStats(stats, cards) {
     li.append(element('span', g.label), element('b', g.amount), element('small', g.share));
     return li;
   }));
-  $('#volume').replaceChildren(...volume.slice(0, 5).flatMap(pair => {
-    const bar = element('progress');
-    bar.setAttribute('aria-label', pair[0]);
+  const list = $('#volume');
+  const top = volume.slice(0, 5);
+  while (list.children.length > top.length * 2) list.lastElementChild.remove();
+  top.forEach(([name, count], index) => {
+    const offset = index * 2;
+    if (!list.children[offset]) list.append(ranking([name, count]), element('progress'));
+    const label = list.children[offset];
+    label.firstElementChild.textContent = name;
+    label.lastElementChild.textContent = number(count);
+    const track = list.children[offset + 1];
+    const bar = track.querySelector('progress') || track;
+    bar.setAttribute('aria-label', name);
     bar.max = volume[0][1];
-    bar.value = pair[1];
-    return [ranking(pair), bar];
-  }));
+    bar.value = count;
+  });
+  cards.update([revenue, BigInt(sales), BigInt(units), ticketCents(revenue, sales)]);
   $('.rankings section:last-child small').textContent = income.length + ' en total';
-  $('.rankings ol').replaceChildren(...income.slice(0, 5).map(pair => ranking(pair, 'li')));
+  const leaders = $('.rankings ol');
+  const items = income.slice(0, 5).map(pair => ranking(pair, 'li'));
+  if (items.some((item, i) => !item.isEqualNode(leaders.children[i] || null)) ||
+      items.length !== leaders.children.length) leaders.replaceChildren(...items);
   $('#ranking').hidden = income.length <= 5;
   document.querySelectorAll('#ranking .grid > div > div').forEach((list, i) =>
     list.replaceChildren(...[volume, income][i].slice(0, 10).map(pair => ranking(pair))));
