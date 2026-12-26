@@ -41,6 +41,8 @@ function start(examples) {
       else link.removeAttribute('aria-current');
     });
     document.title = $('[data-page]:not([hidden]) h1').textContent + ' · DataFlow';
+    document.dispatchEvent(new Event('sectionchange'));
+    if (event) $('[data-page]:not([hidden])').classList.add('visited');
     if (current === 'dashboard') renderHistory(state.history);
     pages.get(current)();
     window.scrollTo(0, 0);

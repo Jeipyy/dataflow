@@ -1,4 +1,8 @@
 [hidden] {display:none !important}
+@media(prefers-reduced-motion:no-preference) {
+  [data-page].visited {animation:show-section var(--motion-normal) var(--ease-out)}
+}
+@keyframes show-section {from {opacity:.75; transform:translateY(5px)}}
 .heading p {font-size:var(--sm)}
 .filter-panel summary span {display:inline}
 .empty button {margin:auto}
