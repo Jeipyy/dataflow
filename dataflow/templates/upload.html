@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block action %}<a href="/sample">Descargar CSV de ejemplo ↓</a>{% endblock %}
+{% block content %}
+<div class="grid">
+<form class="card" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>1. Selecciona un archivo</h2>
+  {% if error %}<p class="warning" role="alert">{{ error }}</p>{% endif %}
+  <label>Archivo CSV<input name="file" type="file" accept=".csv" required></label>
+  <p>Hasta 5 MiB y 50.000 registros. La vista previa no guarda ventas en la base de datos.</p>
+  <button>Procesar archivo</button>
+</form>
+<section class="card"><h2>2. Revisa y confirma</h2>
+<p>Usa UTF-8 y comas. El encabezado debe incluir estas columnas una vez cada una.</p>
+<code>sale_id, date, product, category, quantity, unit_price</code>
+<p>Podrás revisar los errores antes de guardar las ventas válidas. Cada nueva vista previa reemplaza a la anterior.</p>
+<a href="/about">Consultar reglas de validación</a></section>
+</div>
+{% endblock %}

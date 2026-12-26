@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card"><h2>{{ result.filename }}</h2>
+<p>Recibidas: {{ result.total_rows }} · Válidas: {{ result.valid_rows }} · Inválidas: {{ result.invalid_rows }} · Duplicados internos: {{ result.duplicate_rows }} · Conflictos internos: {{ result.conflict_rows }}</p>
+<p><strong>{{ result.metrics.units }} unidades · {{ result.metrics.revenue|clp }} en ventas válidas</strong></p>
+{% if result.valid_rows %}
+<p>Solo se ha analizado este archivo. Al confirmar se comprobarán las ventas existentes en PostgreSQL, sin sobrescribirlas.</p>
+<form class="actions" method="post" action="/upload/confirm">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="preview" value="{{ token }}">
+<button>Confirmar importación</button>
+<button class="secondary" formaction="/upload/cancel">Cancelar</button>
+</form>
+{% else %}<p class="warning" role="alert">No hay ventas válidas para guardar.</p><a href="/upload">Elegir otro archivo</a>{% endif %}
+</section>
+{% if result.valid_rows %}
+<section class="card"><h2>Primeras ventas válidas</h2>
+{% with records=result.records[:10] %}{% include "_sales.html" %}{% endwith %}</section>
+{% endif %}
+{% if result.errors %}
+<section class="card"><h2>Incidencias ({{ result.errors|length }})</h2>
+{% if result.errors|length > 100 %}<p>Se muestran las primeras 100 incidencias.</p>{% endif %}
+<div class="scroll" tabindex="0"><table><thead><tr><th>Registro</th><th>Línea</th><th>ID</th><th>Campo</th><th>Detalle</th></tr></thead>
+<tbody>{% for issue in result.errors[:100] %}
+<tr><td>{{ issue.record }}</td><td>{{ issue.line }}</td><td>{{ issue.sale_id or '—' }}</td><td>{{ issue.field }}</td><td>{{ issue.message }}</td></tr>
+{% endfor %}</tbody></table></div></section>
+{% endif %}
+{% endblock %}

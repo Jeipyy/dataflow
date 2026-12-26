@@ -7,6 +7,7 @@
   {% endfor %}
 </section>
 {% endmacro %}
+{% block action %}<a class="button" href="/upload">+ Importar CSV</a>{% endblock %}
 {% block content %}
 <form class="card controls">{% include "_filters.html" %}</form>
 {% if stats.sales %}

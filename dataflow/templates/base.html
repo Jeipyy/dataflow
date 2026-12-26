@@ -10,7 +10,7 @@
 <header><div class="wrap top">
   <a class="brand" href="/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#48dfc4" d="M1 11h7v19H1zm11-9h7v28h-7zm11 6h7v15h-7z"/></svg>DataFlow</a>
   <nav aria-label="Principal">
-  {% for path, label in [('/dashboard','Dashboard'),('/about','Acerca de')] %}
+  {% for path, label in [('/dashboard','Dashboard'),('/upload','Importar CSV'),('/about','Acerca de')] %}
     <a href="{{ path }}" {% if request.path.startswith(path) %}aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor %}
   </nav>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card"><h2>#{{ row.id }} · {{ row.filename }}</h2>
+<p class="notice" role="status">{{ 'Completada' if row.status == 'ok' else 'Completada con incidencias' }}</p>
+<p>Insertadas: {{ row.inserted_rows }} · Existentes: {{ row.existing_rows }} · Conflictos en la base: {{ row.db_conflict_rows }}</p>
+<p>Inválidas: {{ row.invalid_rows }} · Duplicados internos: {{ row.duplicate_rows }} · Conflictos internos: {{ row.conflict_rows }}</p>
+<div class="actions"><a class="button" href="/dashboard">Ver dashboard</a><a href="/upload">Importar otro archivo</a></div></section>
+{% endblock %}

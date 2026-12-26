@@ -45,3 +45,14 @@ meter::-webkit-meter-optimum-value{background:#009480}
  .grid{grid-template-columns:1fr}.totals{grid-template-columns:1fr 1fr;column-gap:10px}
  .stat{padding:12px;margin-bottom:10px}.controls label{flex-basis:100%}
 }
+
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:12px;white-space:nowrap}
+th{color:var(--muted);background:#f3f6fa}
+tr:hover{background:#f5fbfa}
+.warning{color:#982c21}
+.secondary{color:var(--ink);background:#e7edf3}
+.secondary:hover{background:#c9d7e5}
+input[type=file],code{display:block;margin:8px 0 16px;padding:16px;border:1px dashed #95a9bc;background:#f4f8fb;border-radius:8px;overflow-wrap:anywhere}
+h2{overflow-wrap:anywhere}

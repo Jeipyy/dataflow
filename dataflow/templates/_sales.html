@@ -1,0 +1,6 @@
+<div class="scroll" tabindex="0"><table>
+<thead><tr><th>ID</th><th>Fecha</th><th>Producto</th><th>Categoría</th><th>Cantidad</th><th>Precio unitario</th><th>Importe</th></tr></thead>
+<tbody>{% for sale in records %}
+<tr><td>{{ sale.sale_id }}</td><td>{{ sale.date.strftime('%d/%m/%Y') }}</td><td>{{ sale.product }}</td><td>{{ sale.category }}</td>
+<td>{{ sale.quantity }}</td><td>{{ sale.unit_price|clp }}</td><td>{{ sale.amount|clp }}</td></tr>
+{% endfor %}</tbody></table></div>
