@@ -1,5 +1,7 @@
 # PostgreSQL para DataFlow
 
+Con [Docker Compose](docker.md) la inicialización es automática para un volumen vacío. Las instrucciones manuales siguientes corresponden a una instalación independiente. No apuntes las pruebas ni la demo temporal a una base personal.
+
 ## Preparar una base dedicada
 
 Usa una base vacía exclusiva para DataFlow y una cuenta con permisos adecuados. La aplicación no crea bases ni modifica servicios. Aplica el esquema una sola vez desde la raíz. El ejemplo supone un cliente `psql` disponible en la terminal y una base local ya creada.
@@ -58,7 +60,7 @@ with connect() as conn:
 
 Las consultas SQL resumen todas las ventas almacenadas. Los rankings de productos devuelven diez filas por defecto. Las filas se insertan individualmente dentro de una transacción, por lo que la latencia puede crecer en servidores distantes.
 
-Para probar sin preparar una base propia, indica `DATAFLOW_TEST_PG_BIN` como en el README y ejecuta `python -m pytest tests/integration`. Se requieren `initdb`, `pg_ctl` y el servidor PostgreSQL, permisos sobre el directorio temporal y un puerto local libre. El servidor temporal usa bucle local, clave aleatoria y un esquema distinto para cada prueba. Se detiene al cerrar la sesión de pruebas y se elimina su directorio temporal. Las pruebas no usan la configuración de una base de desarrollo.
+Para probar sin preparar una base propia, indica `DATAFLOW_TEST_PG_BIN` como en el README y ejecuta `python -m pytest tests/integration`. Se requieren `initdb`, `pg_ctl`, `psql` y el servidor PostgreSQL, permisos sobre el directorio temporal y un puerto local libre. El servidor temporal usa bucle local, clave aleatoria y un esquema distinto por prueba de base de datos. La prueba de permisos de Compose crea también una base y un rol dentro del mismo clúster descartable. Se detiene al cerrar la sesión de pruebas y se elimina su directorio temporal. Las pruebas no usan la configuración de una base de desarrollo.
 
 
 ## Uso desde Flask
